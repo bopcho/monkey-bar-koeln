@@ -1,0 +1,63 @@
+---
+import { t, localePath, alternatePath, type Locale } from '../i18n';
+import { site } from '../data/site';
+interface Props { locale: Locale; path: string }
+const { locale, path } = Astro.props;
+const alt = alternatePath(path);
+const items = [
+  { key: 'nav.bar', href: '/bar' },
+  { key: 'nav.drinks', href: '/drinks' },
+  { key: 'nav.events', href: '/events' },
+  { key: 'nav.gallery', href: '/galerie' },
+  { key: 'nav.location', href: '/location' },
+] as const;
+const current = (href: string) => localePath(locale, href) === path;
+---
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="logo" href={localePath(locale, '/')} aria-label="Monkey Bar Köln">
+      <img src={site.logo} alt="Monkey Bar" width="160" height="60" decoding="async" />
+    </a>
+    <nav aria-label={t(locale, 'nav.main')} class="nav">
+      <ul>
+        {items.map((i) => (
+          <li><a href={localePath(locale, i.href)} aria-current={current(i.href) ? 'page' : undefined}>{t(locale, i.key)}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <ul class="lang" aria-label={t(locale, 'nav.lang')}>
+      <li><a href={alt.de} hreflang="de" lang="de" aria-current={locale === 'de' ? 'true' : undefined}>DE</a></li>
+      <li><a href={alt.en} hreflang="en" lang="en" aria-current={locale === 'en' ? 'true' : undefined}>EN</a></li>
+    </ul>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: linear-gradient(var(--mb-black) 55%, rgb(0 0 0 / 0));
+  }
+  .bar {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-4);
+    min-height: var(--header-h);
+  }
+  .logo { display: block; width: 7.5rem; }
+  .logo img { width: 100%; height: auto; object-fit: contain; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; }
+  .nav ul { gap: var(--space-1); justify-content: center; }
+  .nav a, .lang a {
+    display: inline-flex; align-items: center; min-height: 48px; padding: 0 0.75rem;
+    color: var(--mb-white); text-decoration: none; font-weight: 700; border-radius: var(--radius-ui);
+  }
+  .nav a:hover, .lang a:hover { color: var(--mb-green); }
+  .nav a[aria-current='page'] { color: var(--mb-green); }
+  .lang a { color: var(--mb-white-45); padding: 0 0.5rem; }
+  .lang a[aria-current='true'] { color: var(--mb-white); }
+
+  @media (max-width: 767px) {
+    .bar { grid-template-columns: 1fr auto; gap: 0; }
+    .logo { width: 6rem; }
+    .nav { grid-column: 1 / -1; grid-row: 2; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: calc(var(--gutter) - 0.75rem); }
+    .nav ul { justify-content: flex-start; width: max-content; }
+  }
+</style>

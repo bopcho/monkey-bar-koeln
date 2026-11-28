@@ -1,0 +1,15 @@
+/* Fugue is a licensed typeface. Drop the bar's licensed files into /public/fonts/ with these names. */
+@font-face {
+  font-family: Fugue;
+  src: url('/fonts/Fugue-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: Fugue;
+  src: url('/fonts/Fugue-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

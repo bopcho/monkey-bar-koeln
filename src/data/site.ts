@@ -1,0 +1,33 @@
+export const site = {
+  name: 'Monkey Bar',
+  url: 'https://monkeybarkoeln.de',
+  hotel: '25hours Hotel The Circle',
+  street: 'Im Klapperhof 22-24',
+  floor: { de: '8. Stock', en: '8th floor' },
+  postalCode: '50670',
+  city: 'Köln',
+  cityEn: 'Cologne',
+  country: 'DE',
+  phone: '+49 221 1625330',
+  phoneHref: 'tel:+492211625330',
+  email: 'monkeybar.thecircle@25hours-hotels.com',
+  eventsEmail: 'events.thecircle@25hours-hotels.com',
+  geo: { lat: 50.942067, lng: 6.9431415 },
+  maps: {
+    google: 'https://www.google.com/maps/search/?api=1&query=Monkey+Bar+Im+Klapperhof+22-24+K%C3%B6ln',
+    apple: 'https://maps.apple.com/?q=Monkey+Bar&address=Im+Klapperhof+22-24,50670+K%C3%B6ln',
+  },
+  socials: {
+    instagram: 'https://www.instagram.com/monkeybarcologne',
+    facebook: 'https://www.facebook.com/MonkeyBarKoeln',
+  },
+  voucher: 'https://www.25hours-hotels.com/shop-voucher/gutscheine',
+  newsletter: 'https://www.25hours-hotels.com/',
+  careers: 'https://careers.ennismore.com/?brand=brand--25hours',
+  logo: 'https://monkeybarkoeln.de/wp-content/uploads/sites/12/2024/01/Monkey_Bar-Logo.png',
+  barkartePdf: 'https://monkeybarkoeln.de/wp-content/uploads/sites/12/2024/01/221017_CIR_MB_Barkarte_Mobil.pdf',
+  legacyLegal: {
+    de: { imprint: 'https://monkeybarkoeln.de/impressum/', privacy: 'https://monkeybarkoeln.de/datenschutz/' },
+    en: { imprint: 'https://monkeybarkoeln.de/en/privacy-notice/', privacy: 'https://monkeybarkoeln.de/en/privacy-notice-2/' },
+  },
+} as const;

@@ -1,0 +1,43 @@
+---
+import { t, localePath, type Locale } from '../i18n';
+import { site } from '../data/site';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div>
+      <p class="addr">
+        Monkey Bar<br />
+        {site.hotel}<br />
+        {site.street} / {site.floor[locale]}<br />
+        {site.postalCode} {locale === 'de' ? site.city : site.cityEn}
+      </p>
+      <p><a href={site.phoneHref}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
+    </div>
+    <ul class="links">
+      <li><a href={localePath(locale, '/team')}>{t(locale, 'footer.team')}</a></li>
+      <li><a href={site.voucher} target="_blank" rel="noopener">{t(locale, 'footer.voucher')}</a></li>
+      <li><a href={site.newsletter} target="_blank" rel="noopener">{t(locale, 'footer.newsletter')}</a></li>
+      <li><a href={site.socials.instagram} target="_blank" rel="noopener">Instagram</a></li>
+      <li><a href={site.socials.facebook} target="_blank" rel="noopener">Facebook</a></li>
+    </ul>
+    <ul class="links small">
+      <li><a href={localePath(locale, '/impressum')}>{t(locale, 'footer.imprint')}</a></li>
+      <li><a href={localePath(locale, '/datenschutz')}>{t(locale, 'footer.privacy')}</a></li>
+      <li class="muted">{t(locale, 'footer.part')}</li>
+      <li class="muted">© {year} Monkey Bar Köln</li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer { border-top: 1px solid var(--mb-white-15); padding-block: var(--space-6); font-size: var(--fs-small); }
+  .grid { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+  .addr { color: var(--mb-white); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--mb-white); text-decoration: none; }
+  .links a:hover { color: var(--mb-green); }
+  .small li { min-height: 44px; display: flex; align-items: center; }
+</style>

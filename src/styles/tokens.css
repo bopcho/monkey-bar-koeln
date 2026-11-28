@@ -1,0 +1,42 @@
+:root {
+  /* Brand — exact values from monkeybarkoeln.de */
+  --mb-black: #000000;
+  --mb-white: #ffffff;
+  --mb-green: #44e62c;
+  --mb-green-deep: #12950d;
+  --mb-green-link: #35d22f;
+  --mb-blue: #0089f7;
+
+  /* Derived neutrals (tints of brand black/white, used for secondary text and lines) */
+  --mb-white-70: rgb(255 255 255 / 0.7);
+  --mb-white-45: rgb(255 255 255 / 0.45);
+  --mb-white-15: rgb(255 255 255 / 0.15);
+
+  --mb-font: Fugue, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell,
+    'Helvetica Neue', sans-serif;
+
+  --radius-ui: 3px;
+  --radius-btn: 5px;
+  --radius-input: 0;
+
+  /* Type scale (modular, ratio 1.333) */
+  --fs-small: 0.875rem;
+  --fs-body: 1.125rem; /* 18px, as on the current site */
+  --fs-lead: 1.5rem;
+  --fs-h3: 2rem;
+  --fs-h2: clamp(2.5rem, 6vw, 3.75rem); /* 60px */
+  --fs-h1: clamp(3.25rem, 11vw, 8.5rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --space-6: 4rem;
+  --space-7: 7rem;
+
+  --measure: 34rem;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  --header-h: 4.5rem;
+  --mobilebar-h: 4.5rem;
+}

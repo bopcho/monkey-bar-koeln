@@ -1,0 +1,29 @@
+---
+import { t, type Locale } from '../i18n';
+import { site } from '../data/site';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+---
+<nav class="mobilebar" aria-label={t(locale, 'mobile.route') + ' / ' + t(locale, 'mobile.menu')}>
+  <a href={site.maps.google} target="_blank" rel="noopener">{t(locale, 'mobile.route')}</a>
+  <a href={site.barkartePdf} target="_blank" rel="noopener">{t(locale, 'mobile.menu')}</a>
+</nav>
+
+<style>
+  .mobilebar { display: none; }
+  @media (max-width: 767px) {
+    .mobilebar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2);
+      position: fixed; inset: auto 0 0 0; z-index: 60;
+      padding: var(--space-2) var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom));
+      background: rgb(0 0 0 / 0.92); backdrop-filter: blur(8px);
+      border-top: 1px solid var(--mb-white-15);
+    }
+    .mobilebar a {
+      display: flex; align-items: center; justify-content: center; min-height: 52px;
+      font-weight: 700; font-size: 1.1875rem; text-decoration: none; border-radius: var(--radius-btn);
+      color: var(--mb-white); box-shadow: inset 0 0 0 2px var(--mb-white-45);
+    }
+    .mobilebar a:first-child { background: var(--mb-green-deep); box-shadow: none; }
+  }
+</style>
