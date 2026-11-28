@@ -17,6 +17,8 @@ npm run test:e2e   # browser tests (first time: npx playwright install chromium)
 
 `dist/` is plain HTML, CSS and JS and can be hosted anywhere: Vercel, Netlify, or the 25hours server.
 
+**GitHub Pages preview:** every push to `main` deploys to https://bopcho.github.io/monkey-bar-koeln/ (`.github/workflows/pages.yml`). That build sets a `/monkey-bar-koeln` base path and adds `noindex`, so search engines don't list the preview next to the bar's real site. Internal links go through `localePath()`, which adds the base automatically.
+
 ## Where things live
 
 | What | File |

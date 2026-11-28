@@ -1,11 +1,13 @@
 ---
-import { alternatePath, type Locale } from '../i18n';
+import { alternatePath, withBase, type Locale } from '../i18n';
 import { barJsonLd } from '../lib/jsonLd';
 import { site } from '../data/site';
 interface Props { locale: Locale; title: string; description: string; path: string; image?: string }
 const { locale, title, description, path, image = 'https://monkeybarkoeln.de/wp-content/uploads/sites/12/2023/12/194_2_25h_Circle_PatriciaParinejad_MonkeyBar_medium-4.jpg' } = Astro.props;
 const alt = alternatePath(path);
-const abs = (p: string) => new URL(p, site.url).href;
+// Absolute URLs use the build's --site (monkeybarkoeln.de by default, the Pages URL for previews).
+const abs = (p: string) => new URL(p, Astro.site ?? site.url).href;
+const noindex = import.meta.env.PUBLIC_NOINDEX === '1';
 ---
 <link rel="canonical" href={abs(path)} />
 <link rel="alternate" hreflang="de" href={abs(alt.de)} />
@@ -20,4 +22,5 @@ const abs = (p: string) => new URL(p, site.url).href;
 <meta property="og:image" content={image} />
 <meta name="twitter:card" content="summary_large_image" />
 <script type="application/ld+json" set:html={JSON.stringify(barJsonLd(locale))} />
-<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}

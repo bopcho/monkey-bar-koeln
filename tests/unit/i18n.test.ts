@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { t, localePath, alternatePath } from '../../src/i18n';
+import { t, localePath, alternatePath, joinBase, stripBase } from '../../src/i18n';
 import de from '../../src/i18n/strings.de';
 import en from '../../src/i18n/strings.en';
 
@@ -20,5 +20,12 @@ describe('i18n', () => {
   });
   it('has matching keys in de and en', () => {
     expect(Object.keys(de).sort()).toEqual(Object.keys(en).sort());
+  });
+  it('prefixes and strips a GitHub Pages base path', () => {
+    expect(joinBase('/monkey-bar-koeln', '/en/drinks/')).toBe('/monkey-bar-koeln/en/drinks/');
+    expect(joinBase('/monkey-bar-koeln/', '/')).toBe('/monkey-bar-koeln/');
+    expect(joinBase('/', '/drinks/')).toBe('/drinks/');
+    expect(stripBase('/monkey-bar-koeln/', '/monkey-bar-koeln/en/gallery/')).toBe('/en/gallery/');
+    expect(stripBase('/', '/en/gallery/')).toBe('/en/gallery/');
   });
 });

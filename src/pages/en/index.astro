@@ -2,6 +2,6 @@
 import Base from '../../layouts/Base.astro';
 import Home from '../../components/home/Home.astro';
 ---
-<Base locale="en" title="Monkey Bar Cologne – rooftop bar at the 25hours Hotel The Circle" description="Monkey Bar Cologne: a rooftop terrace with a breathtaking view over Cologne, serving cocktails and longdrinks." path="/en/">
+<Base locale="en" title="Monkey Bar Cologne – rooftop bar at the 25hours Hotel The Circle" description="Monkey Bar Cologne: a rooftop terrace with a breathtaking view over Cologne, serving cocktails and longdrinks." path={Astro.url.pathname}>
   <Home locale="en" />
 </Base>

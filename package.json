@@ -13,7 +13,7 @@
     "lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.9",
+    "@astrojs/react": "^4.4.2",
     "@astrojs/sitemap": "^3.7.6",
     "astro": "^5.18.2",
     "react": "^19.3.1",
@@ -25,8 +25,11 @@
     "@types/react-dom": "^19.3.0",
     "lighthouse": "^13.6.0",
     "typescript": "^5.9.3",
-    "vitest": "^5.1.2"
+    "vitest": "^3.2.7"
   },
   "private": true,
-  "type": "module"
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  }
 }
