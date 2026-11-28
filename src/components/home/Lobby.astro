@@ -1,0 +1,42 @@
+---
+import StatusBadge from '../StatusBadge';
+import Button from '../Button.astro';
+import { heroImage } from '../../data/gallery';
+import { site } from '../../data/site';
+import type { Locale } from '../../i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = {
+  de: { intro: 'Rooftop Bar im 8. Stock des 25hours Hotel The Circle. Keine Reservierung – einfach hochkommen.', route: 'Route planen', menu: 'Barkarte' },
+  en: { intro: 'Rooftop bar on the 8th floor of the 25hours Hotel The Circle. No reservations – just come up.', route: 'Get directions', menu: 'Drinks menu' },
+}[locale];
+---
+<section class="lobby" id="lobby" aria-labelledby="lobby-title">
+  <img class="lobby__img" src={heroImage.src} alt="" width={heroImage.w} height={heroImage.h} fetchpriority="high" decoding="async" />
+  <div class="wrap lobby__inner">
+    <h1 id="lobby-title">come as you are<span class="light" aria-hidden="true">.</span></h1>
+    <StatusBadge client:load locale={locale} />
+    <p class="lead" data-copy="new">{c.intro}</p>
+    <div class="actions">
+      <Button href={site.maps.google} external>{c.route}</Button>
+      <Button href={site.barkartePdf} variant="ghost" external>{c.menu}</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lobby { position: relative; min-height: calc(100svh - var(--header-h)); display: grid; align-items: end; overflow: hidden; margin-top: calc(var(--header-h) * -1); padding-top: var(--header-h); }
+  .lobby__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; background: rgb(255 255 255 / 0.04); }
+  .lobby::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0.65) 0%, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / 0.85) 75%, var(--mb-black) 100%); }
+  .lobby__inner { position: relative; z-index: 1; padding-block: var(--space-6) var(--space-7); width: 100%; }
+  h1 { max-width: 11ch; margin-bottom: var(--space-4); }
+  .light { color: var(--mb-white-45); transition: color 400ms ease, text-shadow 400ms ease; }
+  :global(html[data-status='open']) .light { color: var(--mb-green); text-shadow: 0 0 0.35em rgb(68 230 44 / 0.75); }
+  .lead { margin-top: var(--space-4); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
+
+  :global(.status) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; margin: 0; font-size: var(--fs-lead); font-weight: 700; }
+  :global(.status__dot) { width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--mb-white-45); align-self: center; }
+  :global(.status[data-state='open'] .status__dot) { background: var(--mb-green); box-shadow: 0 0 0 0.25em rgb(68 230 44 / 0.2); }
+  :global(.status__sub) { font-weight: 400; color: var(--mb-white-70); font-size: var(--fs-body); }
+</style>

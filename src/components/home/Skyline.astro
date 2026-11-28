@@ -1,0 +1,129 @@
+---
+/**
+ * Original, stylised Cologne skyline (not traced from any photo or artwork).
+ * Two framings: facing the cathedral, facing the Colonius TV tower.
+ * Windows light up as --p (0 → 1, blue hour → night) rises.
+ */
+const W = 1600, B = 600; // viewBox width, baseline
+
+function rng(seed: number) {
+  let s = seed;
+  return () => ((s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296);
+}
+
+type Block = { x: number; w: number; h: number; roof: 'flat' | 'gable' | 'step'; windows: { x: number; y: number; t: number; g: boolean }[] };
+function city(seed: number, skip: [number, number][], maxH: number): Block[] {
+  const r = rng(seed);
+  const out: Block[] = [];
+  let x = -20;
+  while (x < W + 20) {
+    const w = 40 + Math.floor(r() * 90);
+    const inSkip = skip.some(([a, b]) => x + w > a && x < b);
+    const h = inSkip ? 40 + r() * 50 : 60 + r() * maxH;
+    const roof = r() < 0.35 ? 'gable' : r() < 0.5 ? 'step' : 'flat';
+    const windows: Block['windows'] = [];
+    for (let wy = B - h + 18; wy < B - 14; wy += 22) {
+      for (let wx = x + 10; wx < x + w - 12; wx += 18) {
+        if (r() < 0.45) windows.push({ x: wx, y: wy, t: 0.15 + r() * 0.8, g: r() < 0.12 });
+      }
+    }
+    out.push({ x, w, h, roof, windows });
+    x += w + Math.floor(r() * 6);
+  }
+  return out;
+}
+
+function blockPath(b: Block) {
+  const top = B - b.h;
+  if (b.roof === 'gable') return `M${b.x},${B} V${top + 18} L${b.x + b.w / 2},${top - 10} L${b.x + b.w},${top + 18} V${B} Z`;
+  if (b.roof === 'step') return `M${b.x},${B} V${top + 12} H${b.x + b.w * 0.25} V${top} H${b.x + b.w * 0.75} V${top + 12} H${b.x + b.w} V${B} Z`;
+  return `M${b.x},${B} V${top} H${b.x + b.w} V${B} Z`;
+}
+
+function tower(xc: number, w: number, h: number) {
+  const x0 = xc - w / 2, x1 = xc + w / 2;
+  const y1 = B - h * 0.5, y2 = B - h * 0.64;
+  const inset1 = w * 0.08, inset2 = w * 0.2;
+  const body = `M${x0},${B} V${y1} H${x0 + inset1} V${y2} H${x0 + inset2} L${xc - 2},${B - h} V${B - h - 14} H${xc + 2} V${B - h} L${x1 - inset2},${y2} H${x1 - inset1} V${y1} H${x1} V${B} Z`;
+  const pin = (px: number, py: number, ph: number) => `M${px - 5},${py} L${px},${py - ph} L${px + 5},${py} Z`;
+  return [body, pin(x0 + 3, y1, 34), pin(x1 - 3, y1, 34), pin(x0 + inset1 + 4, y2, 26), pin(x1 - inset1 - 4, y2, 26)].join(' ');
+}
+
+const domX = 690;
+const dom = [
+  tower(domX, 64, 430),
+  tower(domX + 78, 64, 430),
+  // nave and choir with crossing spire
+  `M${domX + 110},${B} V${B - 150} L${domX + 135},${B - 190} H${domX + 430} L${domX + 455},${B - 150} V${B} Z`,
+  `M${domX + 268},${B - 190} L${domX + 278},${B - 290} L${domX + 288},${B - 190} Z`,
+].join(' ');
+
+const colX = 800;
+const colonius = [
+  `M${colX - 7},${B} V${B - 300} H${colX + 7} V${B} Z`,
+  // the pod: a tapered drum of stacked rings
+  `M${colX - 18},${B - 300} L${colX - 38},${B - 322} V${B - 346} H${colX + 38} V${B - 322} L${colX + 18},${B - 300} Z`,
+  `M${colX - 30},${B - 350} H${colX + 30} V${B - 358} H${colX - 30} Z`,
+  `M${colX - 5},${B - 358} V${B - 420} H${colX + 5} V${B - 358} Z`,
+  `M${colX - 1.5},${B - 420} V${B - 500} H${colX + 1.5} V${B - 420} Z`,
+].join(' ');
+
+const domCity = city(7, [[domX - 40, domX + 470]], 170);
+const colCity = city(19, [[colX - 50, colX + 50]], 150);
+
+// Terrace foreground: railing and a few jungle leaves.
+function leaf(cx: number, cy: number, len: number, angle: number) {
+  const rad = (angle * Math.PI) / 180;
+  const ex = cx + Math.cos(rad) * len, ey = cy - Math.sin(rad) * len;
+  const nx = -Math.sin(rad) * len * 0.28, ny = -Math.cos(rad) * len * 0.28;
+  const mx = (cx + ex) / 2, my = (cy + ey) / 2;
+  return `M${cx},${cy} Q${mx + nx},${my + ny} ${ex},${ey} Q${mx - nx},${my - ny} ${cx},${cy} Z`;
+}
+const leavesL = [20, 38, 55, 72, 90, 108].map((a, i) => leaf(40, B + 10, 150 + (i % 3) * 30, a)).join(' ');
+const leavesR = [70, 88, 105, 122, 140, 160].map((a, i) => leaf(W - 30, B + 10, 140 + (i % 2) * 40, a)).join(' ');
+
+const starRng = rng(4242);
+const stars = Array.from({ length: 70 }, () => ({ x: starRng() * W, y: starRng() * 260, s: 0.6 + starRng() * 1.4, t: 0.45 + starRng() * 0.5 }));
+---
+<svg class="skyline" viewBox={`0 0 ${W} 700`} preserveAspectRatio="xMidYMax slice" role="img" aria-labelledby="skyline-desc">
+  <desc id="skyline-desc">Illustration: Blick von der Dachterrasse über die Dächer von Köln.</desc>
+  <g class="stars">{stars.map((s) => <circle cx={s.x} cy={s.y} r={s.s} style={`--t:${s.t.toFixed(2)}`} />)}</g>
+
+  <g class="scene scene--dom">
+    <path class="far" d={dom} /><path class="glow" d={dom} />
+    {domCity.map((b) => <path d={blockPath(b)} />)}
+    <g class="win">{domCity.flatMap((b) => b.windows).map((w) => <rect x={w.x} y={w.y} width="6" height="9" class={w.g ? 'g' : undefined} style={`--t:${w.t.toFixed(2)}`} />)}</g>
+  </g>
+
+  <g class="scene scene--colonius">
+    <path class="far" d={colonius} /><path class="glow" d={colonius} />
+    <circle class="beacon" cx={colX} cy={B - 500} r="4" />
+    {colCity.map((b) => <path d={blockPath(b)} />)}
+    <g class="win">{colCity.flatMap((b) => b.windows).map((w) => <rect x={w.x} y={w.y} width="6" height="9" class={w.g ? 'g' : undefined} style={`--t:${w.t.toFixed(2)}`} />)}</g>
+  </g>
+
+  <g class="terrace">
+    <path d={`M0,${B} H${W} V700 H0 Z`} />
+    <path class="rail" d={`M0,${B - 52} H${W} M0,${B - 48} H${W}`} />
+    {Array.from({ length: 33 }, (_, i) => <path class="rail" d={`M${i * 50},${B - 50} V${B}`} />)}
+    <path class="leaves" d={leavesL} />
+    <path class="leaves" d={leavesR} />
+  </g>
+</svg>
+
+<style>
+  .skyline { width: 100%; height: 100%; }
+  .skyline path { fill: var(--mb-black); }
+  .far { fill: var(--mb-black); }
+  /* Floodlit landmarks: they brighten as the sky goes dark. */
+  .skyline .glow { fill: var(--mb-white); opacity: clamp(0, calc((var(--p) - 0.35) * 0.3), 0.14); }
+  .stars circle { fill: var(--mb-white); opacity: clamp(0, calc((var(--p) - var(--t)) * 4), 0.6); }
+  .win rect { fill: var(--mb-white); opacity: clamp(0, calc((var(--p) - var(--t)) * 6), 0.85); }
+  .win rect.g { fill: var(--mb-green); }
+  .beacon { fill: var(--mb-green); opacity: clamp(0.2, calc(var(--p) * 1.2), 1); }
+  .terrace path { fill: var(--mb-black); }
+  .terrace .rail { fill: none; stroke: rgb(255 255 255 / 0.18); stroke-width: 2; }
+  .terrace .leaves { fill: #0b2a08; fill: color-mix(in srgb, var(--mb-green-deep) 35%, var(--mb-black)); }
+  .scene { transition: opacity 300ms ease, transform 300ms ease; transform-box: fill-box; }
+  :global([data-facing='dom']) .scene--colonius, :global([data-facing='colonius']) .scene--dom { opacity: 0; transform: translateX(4%); pointer-events: none; }
+</style>

@@ -1,0 +1,41 @@
+---
+import { teamImages } from '../../data/gallery';
+import { localePath, type Locale } from '../../i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = {
+  de: {
+    p1: 'Die Monkey Bar in der 8. Etage des 25hours Hotel The Circle ist ein kommunikativer Hotspot.',
+    p2: 'Nachmittags lädt die Dachterrasse ein, in gemütlicher Runde den spektakulären Ausblick auf die Kölner Innenstadt und den Dom zu genießen. Am Abend verwandelt sich die Monkey Bar in eine Szene-Location – von Einheimischen ebenso geliebt wie von Weitgereisten.',
+    more: 'Mehr über die Bar',
+  },
+  en: {
+    p1: 'The Monkey Bar on the 8th floor of the 25hours Hotel The Circle is a place to talk, meet and stay a little longer.',
+    p2: 'In the afternoon the roof terrace is made for slow drinks and the view over Cologne’s centre and the cathedral. At night the Monkey Bar turns into a scene loved by locals and travellers alike.',
+    more: 'More about the bar',
+  },
+}[locale];
+---
+<section class="thebar wrap" id="bar" aria-labelledby="bar-title">
+  <div class="copy">
+    <h2 id="bar-title">open for monkey business.</h2>
+    <p class="lead">{c.p1}</p>
+    <p class="muted">{c.p2}</p>
+    <a href={localePath(locale, '/bar')}>{c.more}</a>
+  </div>
+  <div class="photos">
+    {teamImages.map((img, i) => (
+      <img src={img.src} alt={img.alt[locale]} width={img.w} height={img.h} loading="lazy" decoding="async" class={`p${i}`} />
+    ))}
+  </div>
+</section>
+
+<style>
+  .thebar { display: grid; gap: var(--space-6); grid-template-columns: 1fr; padding-block: var(--space-7); align-items: center; }
+  h2 { margin-bottom: var(--space-4); max-width: 12ch; }
+  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); align-items: start; }
+  .photos img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-ui); background: rgb(255 255 255 / 0.06); }
+  .p1 { margin-top: var(--space-6); }
+  .p2 { margin-top: var(--space-4); }
+  @media (min-width: 960px) { .thebar { grid-template-columns: 5fr 6fr; } }
+</style>

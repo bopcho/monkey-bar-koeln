@@ -1,0 +1,46 @@
+---
+import { events } from '../../data/events';
+import { getUpcomingEvents } from '../../lib/events';
+import { localePath, type Locale } from '../../i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const upcoming = getUpcomingEvents(new Date(), events);
+const dateFmt = new Intl.DateTimeFormat(locale === 'de' ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/Berlin' });
+---
+{upcoming.length > 0 && (
+  <section class="events wrap" id="events" aria-labelledby="events-title">
+    <h2 id="events-title">{locale === 'de' ? 'demnächst oben.' : 'coming up.'}</h2>
+    <ul>
+      {upcoming.map((e) => (
+        <li data-end={e.end}>
+          <a href={localePath(locale, `/events/${e.slug}`)}>
+            <time datetime={e.start}>{dateFmt.format(new Date(e.start))}</time>
+            <span class="title">{e.title[locale]}</span>
+            <span class="tagline">{e.tagline}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+<script>
+  // Static builds can outlive an event: hide any whose end has passed.
+  document.querySelectorAll<HTMLElement>('.events li[data-end]').forEach((li) => {
+    if (new Date(li.dataset.end!).getTime() < Date.now()) li.hidden = true;
+  });
+</script>
+
+<style>
+  .events { padding-block: var(--space-7); border-top: 1px solid var(--mb-white-15); }
+  h2 { margin-bottom: var(--space-5); }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li a {
+    display: grid; grid-template-columns: 10rem 1fr; gap: var(--space-1) var(--space-4); align-items: baseline;
+    padding-block: var(--space-4); border-bottom: 1px solid var(--mb-white-15); color: var(--mb-white); text-decoration: none;
+  }
+  li a:hover .title { color: var(--mb-green); }
+  time { color: var(--mb-white-70); font-variant-numeric: tabular-nums; }
+  .title { font-size: var(--fs-h3); font-weight: 700; letter-spacing: -0.015em; transition: color 120ms; }
+  .tagline { grid-column: 2; color: var(--mb-white-70); }
+  @media (max-width: 599px) { li a { grid-template-columns: 1fr; } .tagline { grid-column: 1; } .title { font-size: 1.5rem; } }
+</style>

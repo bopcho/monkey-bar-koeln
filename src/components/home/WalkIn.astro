@@ -1,0 +1,35 @@
+---
+import HoursTable from '../HoursTable.astro';
+import type { Locale } from '../../i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = {
+  de: {
+    lead: 'Wir nehmen keine Reservierungen an. Wer zuerst kommt, sitzt zuerst.',
+    notes: ['Freitag und Samstag Einlass ab 21 Jahren.', 'Bar Bites aus dem NENI bis 22:30.', 'Tipp: Für einen Platz auf der Terrasse lieber früh kommen.'],
+  },
+  en: {
+    lead: 'We don’t take reservations. Whoever arrives first gets the first seat.',
+    notes: ['Friday and Saturday entry is 21+.', 'Bar bites from NENI until 10:30 pm.', 'Tip: come early if you want a seat on the terrace.'],
+  },
+}[locale];
+---
+<section class="walkin wrap" id="walk-in" aria-labelledby="walkin-title">
+  <div>
+    <h2 id="walkin-title">first come, first served.</h2>
+    <p class="lead">{c.lead}</p>
+    <ul class="notes">
+      <li>{c.notes[0]}</li>
+      <li>{c.notes[1]}</li>
+      <li data-copy="new">{c.notes[2]}</li>
+    </ul>
+  </div>
+  <HoursTable locale={locale} />
+</section>
+
+<style>
+  .walkin { display: grid; gap: var(--space-6); padding-block: var(--space-7); border-top: 1px solid var(--mb-white-15); }
+  h2 { margin-bottom: var(--space-4); max-width: 11ch; }
+  .notes { padding-left: 1.1em; color: var(--mb-white-70); display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; }
+  @media (min-width: 960px) { .walkin { grid-template-columns: 1fr 1fr; align-items: end; } }
+</style>

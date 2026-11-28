@@ -1,0 +1,50 @@
+---
+import type { Locale } from '../../i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const floors = [8, 7, 6, 5, 4, 3, 2, 1, 0];
+---
+<div class="floors" aria-hidden="true">
+  <ol>{floors.map((f) => <li data-f={f}>{f}</li>)}</ol>
+  <span class="floors__label">{locale === 'de' ? 'Etage' : 'Floor'} <b class="floors__now">0</b></span>
+</div>
+<script>
+  const root = document.documentElement;
+  const now = document.querySelector<HTMLElement>('.floors__now');
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    // The roof (floor 8) is the end of the view section; fall back to page end.
+    const track = document.querySelector<HTMLElement>('#view .track');
+    const roof = track ? track.getBoundingClientRect().bottom + window.scrollY : root.scrollHeight;
+    const max = roof - window.innerHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    // Goal-gradient: the counter moves faster as the roof gets closer.
+    const floor = Math.round(8 * Math.pow(p, 0.8));
+    if (root.dataset.floor !== String(floor)) {
+      root.dataset.floor = String(floor);
+      if (now) now.textContent = String(floor);
+    }
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+</script>
+
+<style>
+  .floors { position: fixed; right: clamp(0.75rem, 2vw, 1.75rem); top: 50%; transform: translateY(-50%); z-index: 40; pointer-events: none; }
+  ol { list-style: none; margin: 0; padding: 0.5rem 0; display: grid; gap: 0.35rem; font-size: 0.8125rem; font-variant-numeric: tabular-nums; text-align: center; }
+  li { width: 1.75rem; height: 1.75rem; display: grid; place-items: center; border-radius: 50%; color: var(--mb-white-45); transition: color 150ms, background-color 150ms; }
+  .floors__label { display: none; }
+  :global(html[data-floor='0']) li[data-f='0'], :global(html[data-floor='1']) li[data-f='1'], :global(html[data-floor='2']) li[data-f='2'],
+  :global(html[data-floor='3']) li[data-f='3'], :global(html[data-floor='4']) li[data-f='4'], :global(html[data-floor='5']) li[data-f='5'],
+  :global(html[data-floor='6']) li[data-f='6'], :global(html[data-floor='7']) li[data-f='7'] { color: var(--mb-black); background: var(--mb-white); }
+  :global(html[data-floor='8']) li[data-f='8'] { color: var(--mb-black); background: var(--mb-green); }
+  @media (max-width: 767px) {
+    .floors { top: auto; bottom: calc(var(--mobilebar-h) + 0.75rem); transform: none; }
+    ol { display: none; }
+    .floors__label { display: block; font-size: var(--fs-small); color: var(--mb-white-70); background: rgb(0 0 0 / 0.7); padding: 0.25rem 0.6rem; border-radius: 999px; }
+    .floors__now { color: var(--mb-white); }
+    :global(html[data-floor='8']) .floors__now { color: var(--mb-green); }
+  }
+</style>

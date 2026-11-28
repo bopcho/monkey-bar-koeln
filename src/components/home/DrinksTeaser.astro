@@ -1,0 +1,52 @@
+---
+import Button from '../Button.astro';
+import { cocktails, featured, formatPrice } from '../../data/drinks';
+import { site } from '../../data/site';
+import { localePath, type Locale } from '../../i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const all = cocktails.flatMap((g) => g.drinks.map((d) => ({ ...d, group: g.title })));
+const picks = featured.map((n) => all.find((d) => d.name === n)!);
+const c = {
+  de: { lead: 'Highballs, Classics und Signatures – inspiriert von coolen Kölner Bars, Reinterpretationen berühmter Drinks oder brutal lokal.', all: 'Alle Drinks', pdf: 'Barkarte (PDF)', food: 'Hunger? Bar Bites aus dem NENI bis 22:30.' },
+  en: { lead: 'Highballs, classics and signatures – inspired by cool Cologne bars, reinterpretations of famous drinks, or brutally local.', all: 'All drinks', pdf: 'Drinks menu (PDF)', food: 'Hungry? Bar bites from NENI until 10:30 pm.' },
+}[locale];
+---
+<section class="drinks wrap" id="drinks" aria-labelledby="drinks-title">
+  <h2 id="drinks-title">stir it up.</h2>
+  <p class="lead muted">{c.lead}</p>
+  <ul class="menu">
+    {picks.map((d) => (
+      <li>
+        <span class="name">{d.name}</span>
+        <span class="leader" aria-hidden="true"></span>
+        <span class="price">{formatPrice(d.price, locale)} €</span>
+        <span class="ingr">{d.ingredients}</span>
+      </li>
+    ))}
+  </ul>
+  <p class="groups">
+    {cocktails.map((g) => <a href={localePath(locale, '/drinks') + '#' + g.id}>{g.title}</a>)}
+  </p>
+  <div class="actions">
+    <Button href={localePath(locale, '/drinks')}>{c.all}</Button>
+    <Button href={site.barkartePdf} variant="ghost" external>{c.pdf}</Button>
+  </div>
+  <p class="muted food">{c.food}</p>
+</section>
+
+<style>
+  .drinks { padding-block: var(--space-7); }
+  h2 { margin-bottom: var(--space-4); }
+  .menu { list-style: none; padding: 0; margin: var(--space-6) 0 var(--space-5); max-width: 48rem; display: grid; gap: var(--space-5); }
+  .menu li { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 0 var(--space-3); }
+  .name { font-size: var(--fs-h3); font-weight: 700; letter-spacing: -0.015em; line-height: 1.1; }
+  .leader { border-bottom: 2px dotted var(--mb-white-45); transform: translateY(-0.3em); }
+  .price { font-size: var(--fs-lead); font-weight: 700; color: var(--mb-green); font-variant-numeric: tabular-nums; }
+  .ingr { grid-column: 1 / -1; color: var(--mb-white-70); margin-top: var(--space-1); }
+  .groups { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+  .groups a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 700; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block: var(--space-4); }
+  .food { margin-top: var(--space-3); }
+  @media (max-width: 599px) { .name { font-size: 1.5rem; } }
+</style>

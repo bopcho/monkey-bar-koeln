@@ -1,0 +1,32 @@
+---
+import { weekly } from '../data/hours';
+import { dayNames } from '../lib/statusText';
+import type { Locale } from '../i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const order = [1, 2, 3, 4, 5, 6, 0] as const; // Monday first
+const fmt = (s: (typeof weekly)[0]) => (s ? `${s.open} – ${s.close}` : locale === 'de' ? 'geschlossen' : 'closed');
+---
+<table class="hours">
+  <caption class="visually-hidden">{locale === 'de' ? 'Öffnungszeiten' : 'Opening hours'}</caption>
+  <tbody>
+    {order.map((d) => (
+      <tr data-day={d}>
+        <th scope="row">{dayNames[locale][d]}</th>
+        <td>{fmt(weekly[d])}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+<script>
+  import { todayWeekday } from '../lib/openStatus';
+  const d = todayWeekday(new Date());
+  document.querySelectorAll(`.hours tr[data-day="${d}"]`).forEach((tr) => tr.setAttribute('aria-current', 'date'));
+</script>
+
+<style>
+  .hours { border-collapse: collapse; width: 100%; max-width: 26rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 0.6rem 0; border-bottom: 1px solid var(--mb-white-15); font-weight: 400; }
+  td { text-align: right; }
+  tr[aria-current='date'] th, tr[aria-current='date'] td { color: var(--mb-green); font-weight: 700; }
+</style>

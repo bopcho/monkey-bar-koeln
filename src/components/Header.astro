@@ -58,6 +58,7 @@ const current = (href: string) => localePath(locale, href) === path;
     .bar { grid-template-columns: 1fr auto; gap: 0; }
     .logo { width: 6rem; }
     .nav { grid-column: 1 / -1; grid-row: 2; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: calc(var(--gutter) - 0.75rem); }
-    .nav ul { justify-content: flex-start; width: max-content; }
+    .nav ul { justify-content: flex-start; width: max-content; gap: 0; }
+    .nav a { padding: 0 0.6rem; font-size: 1rem; }
   }
 </style>

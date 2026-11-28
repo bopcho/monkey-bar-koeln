@@ -1,0 +1,21 @@
+---
+import FloorIndicator from './FloorIndicator.astro';
+import Lobby from './Lobby.astro';
+import TheBar from './TheBar.astro';
+import DrinksTeaser from './DrinksTeaser.astro';
+import WalkIn from './WalkIn.astro';
+import EventsStrip from './EventsStrip.astro';
+import TheView from './TheView.astro';
+import Arrival from './Arrival.astro';
+import type { Locale } from '../../i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+---
+<FloorIndicator locale={locale} />
+<Lobby locale={locale} />
+<TheBar locale={locale} />
+<DrinksTeaser locale={locale} />
+<WalkIn locale={locale} />
+<EventsStrip locale={locale} />
+<TheView locale={locale} />
+<Arrival locale={locale} />
