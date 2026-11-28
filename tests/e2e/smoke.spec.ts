@@ -46,7 +46,7 @@ test('layout holds when remote images fail', async ({ page }) => {
   const measure = async () => page.$$eval('main > section, main > div > section', (els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
   await page.goto('/');
   const normal = await measure();
-  await page.route(/monkeybarkoeln\.de|flockler\.com/, (r) => r.abort());
+  await page.route(/monkeybarkoeln\.de|flockler\.com|25hours-hotels\.com/, (r) => r.abort());
   await page.reload();
   const broken = await measure();
   normal.forEach((h, i) => expect(Math.abs(h - broken[i])).toBeLessThanOrEqual(4));
@@ -93,7 +93,7 @@ test('view toggle switches the skyline', async ({ page }) => {
 test('gallery lightbox opens, steps and returns focus', async ({ page }) => {
   await page.goto('/galerie/');
   const thumb = page.locator('.grid a').nth(1);
-  await expect(thumb).toHaveAttribute('href', /flockler|monkeybarkoeln/);
+  await expect(thumb).toHaveAttribute('href', /flockler|monkeybarkoeln|25hours-hotels/);
   await thumb.click();
   await expect(page.locator('dialog.lb')).toBeVisible();
   await page.keyboard.press('ArrowRight');
