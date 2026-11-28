@@ -1,7 +1,7 @@
 // Usage: node scripts/lighthouse.mjs <url...>  (mobile, needs a running preview)
 import lighthouse from 'lighthouse';
 import * as chromeLauncher from 'chrome-launcher';
-const chrome = await chromeLauncher.launch({ chromePath: '/usr/bin/google-chrome', chromeFlags: ['--headless=new', '--no-sandbox'] });
+const chrome = await chromeLauncher.launch({ chromePath: process.env.CHROME_PATH, chromeFlags: ['--headless=new', '--no-sandbox'] });
 for (const url of process.argv.slice(2)) {
   const r = await lighthouse(url, { port: chrome.port, output: 'json', onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'] });
   const c = r.lhr.categories;

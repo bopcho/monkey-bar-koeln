@@ -5,12 +5,14 @@ A new monkeybarkoeln.de: a static, bilingual (DE/EN) site built in Astro, with R
 ## Run it
 
 ```bash
+git clone https://github.com/bopcho/monkey-bar-koeln.git
+cd monkey-bar-koeln
 npm install
 npm run dev        # http://localhost:4321
 npm run build      # static site in dist/
 npm run preview    # serve dist/
 npm test           # unit tests (opening hours, content, SEO)
-npm run test:e2e   # browser tests (needs a Chrome at /usr/bin/google-chrome, see playwright.config.ts)
+npm run test:e2e   # browser tests (first time: npx playwright install chromium)
 ```
 
 `dist/` is plain HTML, CSS and JS and can be hosted anywhere: Vercel, Netlify, or the 25hours server.
