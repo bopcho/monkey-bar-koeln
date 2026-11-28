@@ -1,0 +1,23 @@
+---
+import { alternatePath, type Locale } from '../i18n';
+import { barJsonLd } from '../lib/jsonLd';
+import { site } from '../data/site';
+interface Props { locale: Locale; title: string; description: string; path: string; image?: string }
+const { locale, title, description, path, image = 'https://monkeybarkoeln.de/wp-content/uploads/sites/12/2023/12/194_2_25h_Circle_PatriciaParinejad_MonkeyBar_medium-4.jpg' } = Astro.props;
+const alt = alternatePath(path);
+const abs = (p: string) => new URL(p, site.url).href;
+---
+<link rel="canonical" href={abs(path)} />
+<link rel="alternate" hreflang="de" href={abs(alt.de)} />
+<link rel="alternate" hreflang="en" href={abs(alt.en)} />
+<link rel="alternate" hreflang="x-default" href={abs(alt.de)} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Monkey Bar Cologne" />
+<meta property="og:locale" content={locale === 'de' ? 'de_DE' : 'en_US'} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={abs(path)} />
+<meta property="og:image" content={image} />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json" set:html={JSON.stringify(barJsonLd(locale))} />
+<link rel="sitemap" href="/sitemap-index.xml" />
