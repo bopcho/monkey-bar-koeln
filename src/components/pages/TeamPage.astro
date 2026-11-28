@@ -1,0 +1,24 @@
+---
+import PageIntro from '../PageIntro.astro';
+import Button from '../Button.astro';
+import { teamImages } from '../../data/gallery';
+import { site } from '../../data/site';
+import type { Locale } from '../../i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = {
+  de: { lead: 'In der Monkey Bar arbeiten Menschen mit Persönlichkeit. Unser Team besteht nicht aus Service-Robotern, sondern aus Menschen mit Ecken und Kanten. Der lässige Ton wird mit soliden Fachkenntnissen kombiniert.', ask: 'Du bist offen, kontaktfreudig und mit dem Wort Highball verbindest du nicht die neue Trendsportart des Sommers?', cta: 'Werde Teil unseres Teams' },
+  en: { lead: 'The people working at the Monkey Bar have personality. Our team isn’t made of service robots but of people with rough edges. The relaxed tone comes with solid know-how.', ask: 'You’re open, outgoing, and “highball” doesn’t sound like this summer’s new trend sport to you?', cta: 'Join our team' },
+}[locale];
+---
+<PageIntro title="real place, real people." lead={c.lead}>
+  <p>{c.ask}</p>
+  <Button href={site.careers} external>{c.cta}</Button>
+</PageIntro>
+<div class="wrap photos">
+  {teamImages.map((img) => <img src={img.src} alt={img.alt[locale]} width={img.w} height={img.h} loading="lazy" decoding="async" />)}
+</div>
+<style>
+  .photos { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); padding-bottom: var(--space-7); }
+  img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-ui); background: rgb(255 255 255 / 0.06); }
+</style>

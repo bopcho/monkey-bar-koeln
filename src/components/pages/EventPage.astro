@@ -1,0 +1,58 @@
+---
+import Button from '../Button.astro';
+import type { BarEvent } from '../../data/events';
+import { localePath, type Locale } from '../../i18n';
+interface Props { locale: Locale; event: BarEvent }
+const { locale, event: e } = Astro.props;
+const fmt = new Intl.DateTimeFormat(locale === 'de' ? 'de-DE' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
+const L = locale === 'de'
+  ? { back: 'Alle Events', tickets: 'Tickets', incl: 'Inklusive', buy: 'Ticket sichern', ask: 'Per E-Mail anfragen', over: 'Dieses Event ist vorbei.' }
+  : { back: 'All events', tickets: 'Tickets', incl: 'Included', buy: 'Get tickets', ask: 'Enquire by email', over: 'This event is over.' };
+---
+<article class="wrap event" data-end={e.end}>
+  <a class="back" href={localePath(locale, '/events')}>{L.back}</a>
+  <p class="over" hidden>{L.over}</p>
+  <h1>{e.title[locale]}</h1>
+  <p class="tagline">{e.tagline}</p>
+  <p class="when"><time datetime={e.start}>{fmt.format(new Date(e.start))}</time></p>
+  <p class="lead">{e.body[locale]}</p>
+  {e.facts && <ul class="facts">{e.facts[locale].map((f) => <li>{f}</li>)}</ul>}
+  {e.tickets.length > 0 && (
+    <section class="tickets" aria-labelledby="tickets-title">
+      <h2 id="tickets-title">{L.tickets}</h2>
+      <div class="tgrid">
+        {e.tickets.map((tk) => (
+          <div class="ticket">
+            <h3>{tk.label[locale]}</h3>
+            <p class="price">{tk.price} €</p>
+            <p class="muted">{tk.window[locale]}</p>
+            <p><strong>{L.incl}:</strong> {tk.includes[locale]}</p>
+            <Button href={tk.url} external>{L.buy}</Button>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+  {e.contact && <p class="contact"><Button href={`mailto:${e.contact}`}>{L.ask}</Button> <span class="muted">{e.contact}</span></p>}
+</article>
+<script>
+  const a = document.querySelector<HTMLElement>('.event[data-end]');
+  if (a && new Date(a.dataset.end!).getTime() < Date.now()) a.querySelector<HTMLElement>('.over')!.hidden = false;
+</script>
+<style>
+  .event { padding-block: var(--space-6) var(--space-7); }
+  .back { display: inline-flex; min-height: 44px; align-items: center; margin-bottom: var(--space-4); }
+  h1 { font-size: clamp(2.75rem, 8vw, 6rem); margin-bottom: var(--space-2); }
+  .tagline { font-size: var(--fs-h3); font-weight: 700; color: var(--mb-green); margin-bottom: var(--space-4); }
+  .when { color: var(--mb-white-70); }
+  .lead { margin-top: var(--space-4); }
+  .facts { padding-left: 1.1em; display: grid; gap: var(--space-2); margin: var(--space-4) 0; max-width: var(--measure); }
+  .tickets { margin-top: var(--space-6); }
+  .tickets h2 { font-size: var(--fs-h3); margin-bottom: var(--space-4); }
+  .tgrid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+  .ticket { padding: var(--space-4); border-radius: var(--radius-ui); box-shadow: inset 0 0 0 1px var(--mb-white-15); display: grid; gap: var(--space-2); align-content: start; }
+  .ticket h3 { font-size: var(--fs-lead); }
+  .price { font-size: var(--fs-h3); font-weight: 700; margin: 0; }
+  .contact { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-5); max-width: none; }
+  .over { color: var(--mb-green); font-weight: 700; }
+</style>

@@ -61,12 +61,12 @@ export const longdrinks = ['Aperol Spritz', 'Moscow Mule', 'Dark and Stormy', 'S
 
 export const bites: BarBite[] = [
   { name: 'Nuts', price: 4, diet: 'V' },
-  { name: 'Loaded Nachos', price: 9, diet: 'VN', description: 'Sriracha Aioli, Avocado Mix, Coriander · add chicken / planted chicken +4' },
+  { name: 'Loaded Nachos', price: 9, diet: 'VN', description: 'Sriracha Aioli, Avocado Mix, Coriander. Add chicken or planted chicken +4' },
   { name: 'Sweet Potato Fries', price: 7, diet: 'VN' },
   { name: 'Popcorn Falafel', price: 10, diet: 'VN', description: 'Lime-Ginger-Soy-Tahina' },
   { name: 'NENI’s Hummus Plate', price: 10.5, diet: 'VN', description: 'Curry Mango, Beetroot or Classic Hummus, Pita Bread' },
   { name: 'Corn Ribs', price: 9.5, diet: 'VN', description: 'Harissa Glaze, Lime, Tahina, Sesame Dukkah, Coriander' },
-  { name: 'Chicken Tacos', price: 11, description: 'Pulled Chicken, Pico de Gallo, Amba Sauce · vegan with planted chicken' },
+  { name: 'Chicken Tacos', price: 11, description: 'Pulled Chicken, Pico de Gallo, Amba Sauce. Vegan with planted chicken' },
   { name: 'Korean Fried Chicken Bites', price: 9.5, description: 'with Mango Aioli' },
   { name: 'Korean Fried Tofu Bites', price: 9.5, diet: 'VN', description: 'with Mango Aioli' },
   { name: 'Moroccan Cigars', price: 12, description: 'Crispy Filo, Minced Beef, Moroccan Spices, Pine Nuts, Har Bracha Tahina' },

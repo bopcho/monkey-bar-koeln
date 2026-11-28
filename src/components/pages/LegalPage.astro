@@ -1,0 +1,16 @@
+---
+import PageIntro from '../PageIntro.astro';
+import { site } from '../../data/site';
+import type { Locale } from '../../i18n';
+interface Props { locale: Locale; kind: 'imprint' | 'privacy' }
+const { locale, kind } = Astro.props;
+const title = { de: { imprint: 'Impressum', privacy: 'Datenschutz' }, en: { imprint: 'Imprint', privacy: 'Privacy' } }[locale][kind];
+const href = site.legacyLegal[locale][kind];
+---
+<PageIntro title={title} />
+<div class="wrap legal">
+  <!-- Legal texts must be carried over from the bar / 25hours legal team. They are deliberately not written here. -->
+  <p class="lead">{locale === 'de' ? 'Die Rechtstexte werden von der bestehenden Seite übernommen.' : 'The legal texts are carried over from the existing site.'}</p>
+  <p><a href={href}>{locale === 'de' ? 'Zum aktuellen Text' : 'Read the current text'}</a></p>
+</div>
+<style>.legal { padding-bottom: var(--space-7); }</style>

@@ -1,0 +1,30 @@
+---
+import PageIntro from '../PageIntro.astro';
+import Lightbox from '../Lightbox';
+import { gallery } from '../../data/gallery';
+import { site } from '../../data/site';
+import type { Locale } from '../../i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+---
+<PageIntro title={locale === 'de' ? 'galerie.' : 'gallery.'} lead={locale === 'de' ? 'Ein paar Abende über den Dächern von Köln.' : 'A few nights above the rooftops of Cologne.'}>
+  <a href={site.socials.instagram} target="_blank" rel="noopener">{locale === 'de' ? 'Mehr auf Instagram' : 'More on Instagram'}</a>
+</PageIntro>
+<div class="wrap gallery">
+  <Lightbox client:visible items={gallery} locale={locale} />
+</div>
+<style>
+  .gallery { padding-bottom: var(--space-7); }
+  .gallery :global(.grid) { list-style: none; padding: 0; margin: 0; columns: 3 16rem; column-gap: var(--space-3); }
+  .gallery :global(.grid li) { break-inside: avoid; margin-bottom: var(--space-3); }
+  .gallery :global(.grid button) { display: block; width: 100%; padding: 0; border: 0; background: rgb(255 255 255 / 0.06); border-radius: var(--radius-ui); cursor: zoom-in; overflow: hidden; }
+  .gallery :global(.grid img) { width: 100%; height: auto; aspect-ratio: attr(width type(<number>)) / attr(height type(<number>)); }
+  .gallery :global(.grid button:hover img) { opacity: 0.85; }
+  :global(.lb) { width: min(92vw, 70rem); max-height: 92vh; padding: var(--space-3); border: 0; border-radius: var(--radius-ui); background: var(--mb-black); color: var(--mb-white); }
+  :global(.lb::backdrop) { background: rgb(0 0 0 / 0.9); }
+  :global(.lb img) { max-height: 75vh; width: auto; margin-inline: auto; }
+  :global(.lb figcaption) { color: var(--mb-white-70); font-size: var(--fs-small); margin-top: var(--space-2); text-align: center; }
+  :global(.lb__controls) { display: flex; justify-content: center; gap: var(--space-2); margin-top: var(--space-3); }
+  :global(.lb__controls button) { font: inherit; font-weight: 700; min-height: 48px; padding: 0 1rem; border: 0; border-radius: var(--radius-btn); background: transparent; color: var(--mb-white); box-shadow: inset 0 0 0 2px var(--mb-white-45); cursor: pointer; }
+  :global(.lb__controls button:hover) { box-shadow: inset 0 0 0 2px var(--mb-white); }
+</style>

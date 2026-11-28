@@ -1,0 +1,35 @@
+---
+import PageIntro from '../PageIntro.astro';
+import Button from '../Button.astro';
+import HoursTable from '../HoursTable.astro';
+import { heroImage } from '../../data/gallery';
+import { localePath, type Locale } from '../../i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = {
+  de: { lead: 'Die Monkey Bar in der 8. Etage des 25hours Hotel The Circle ist ein kommunikativer Hotspot.', p: ['Nachmittags lädt die Dachterrasse ein, in gemütlicher Runde den spektakulären Ausblick auf die Kölner Innenstadt und den Dom zu genießen.', 'Am Abend verwandelt sich die Monkey Bar in eine Szene-Location – von Einheimischen ebenso geliebt wie von Weitgereisten und geschätzt für ihre Cocktail- und Longdrink-Kreationen.'], drinks: 'Zu den Drinks', loc: 'Anfahrt' },
+  en: { lead: 'The Monkey Bar on the 8th floor of the 25hours Hotel The Circle is a place to meet.', p: ['In the afternoon the roof terrace invites you to settle in and enjoy the spectacular view over Cologne’s centre and the cathedral.', 'At night the Monkey Bar turns into a scene loved by locals and travellers alike, and known for its cocktail and longdrink creations.'], drinks: 'See the drinks', loc: 'Directions' },
+}[locale];
+---
+<PageIntro title="open for monkey business." lead={c.lead} />
+<div class="wrap bar">
+  <figure>
+    <img src={heroImage.src} alt={heroImage.alt[locale]} width={heroImage.w} height={heroImage.h} decoding="async" />
+    <figcaption class="muted">Foto: {heroImage.credit}</figcaption>
+  </figure>
+  <div>
+    {c.p.map((t) => <p>{t}</p>)}
+    <div class="actions">
+      <Button href={localePath(locale, '/drinks')}>{c.drinks}</Button>
+      <Button href={localePath(locale, '/location')} variant="ghost">{c.loc}</Button>
+    </div>
+    <div class="hours"><HoursTable locale={locale} /></div>
+  </div>
+</div>
+<style>
+  .bar { display: grid; gap: var(--space-6); padding-bottom: var(--space-7); }
+  img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius-ui); background: rgb(255 255 255 / 0.06); }
+  figcaption { font-size: var(--fs-small); margin-top: var(--space-2); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block: var(--space-4) var(--space-5); }
+  @media (min-width: 960px) { .bar { grid-template-columns: 3fr 2fr; } }
+</style>

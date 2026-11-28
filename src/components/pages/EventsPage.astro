@@ -1,0 +1,37 @@
+---
+import PageIntro from '../PageIntro.astro';
+import { events } from '../../data/events';
+import { getUpcomingEvents } from '../../lib/events';
+import { localePath, type Locale } from '../../i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const upcoming = getUpcomingEvents(new Date(), events);
+const fmt = new Intl.DateTimeFormat(locale === 'de' ? 'de-DE' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' });
+---
+<PageIntro title={locale === 'de' ? 'demnächst oben.' : 'coming up.'} lead={locale === 'de' ? 'Feiern über den Dächern von Köln. Für Events gilt: Tickets oder Anmeldung vorab.' : 'Parties above the rooftops of Cologne. For events, book tickets or sign up in advance.'} />
+<div class="wrap list">
+  {upcoming.length === 0 && <p class="lead">{locale === 'de' ? 'Gerade steht nichts an. Ganz normal hochkommen geht natürlich immer.' : 'Nothing planned right now. You can always just come up.'}</p>}
+  <ul>
+    {upcoming.map((e) => (
+      <li data-end={e.end}>
+        <a href={localePath(locale, `/events/${e.slug}`)}>
+          <time datetime={e.start}>{fmt.format(new Date(e.start))}</time>
+          <span class="title">{e.title[locale]}</span>
+          <span class="tagline">{e.tagline}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('.list li[data-end]').forEach((li) => { if (new Date(li.dataset.end!).getTime() < Date.now()) li.hidden = true; });
+</script>
+<style>
+  .list { padding-bottom: var(--space-7); }
+  ul { list-style: none; padding: 0; margin: 0; }
+  a { display: grid; gap: var(--space-1); padding-block: var(--space-5); border-bottom: 1px solid var(--mb-white-15); color: var(--mb-white); text-decoration: none; }
+  a:hover .title { color: var(--mb-green); }
+  time { color: var(--mb-white-70); }
+  .title { font-size: var(--fs-h2); font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; }
+  .tagline { color: var(--mb-white-70); font-size: var(--fs-lead); }
+</style>

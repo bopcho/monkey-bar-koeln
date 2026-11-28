@@ -11,7 +11,7 @@ const items = [
   { key: 'nav.gallery', href: '/galerie' },
   { key: 'nav.location', href: '/location' },
 ] as const;
-const current = (href: string) => localePath(locale, href) === path;
+const current = (href: string) => path.startsWith(localePath(locale, href));
 ---
 <header class="site-header">
   <div class="wrap bar">

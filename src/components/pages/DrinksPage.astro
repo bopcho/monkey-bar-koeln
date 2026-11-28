@@ -1,0 +1,77 @@
+---
+import PageIntro from '../PageIntro.astro';
+import Button from '../Button.astro';
+import DrinksTabs from '../DrinksTabs';
+import { cocktails, bites, longdrinks, formatPrice } from '../../data/drinks';
+import { site } from '../../data/site';
+import type { Locale } from '../../i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = {
+  de: {
+    lead: 'In der Monkey Bar wird gemixt, geschüttelt und gerührt, was das Zeug hält. Mit viel Liebe, versteht sich. Ob von coolen Kölner Bars inspiriert, Reinterpretationen berühmter Drinks oder brutal lokale Kreationen – Abwechslung ist garantiert. Und unser Barteam berät dich gern.',
+    pdf: 'Komplette Barkarte (PDF)', long: 'Longdrinks', longNote: 'Gin, Whisk(e)y, Rum, Tequila, Wein, Bier und Softdrinks findest du in der Barkarte.',
+    bites: 'Bar Bites', bitesNote: 'Aus dem NENI, bis 22:30. V = vegetarisch, VN = vegan.', prices: 'Preise in Euro inkl. MwSt. Infos zu Zusatzstoffen und Allergenen gibt dir unser Team.',
+  },
+  en: {
+    lead: 'At the Monkey Bar we mix, shake and stir like there’s no tomorrow – with plenty of love, of course. Inspired by cool Cologne bars, reinterpretations of famous drinks or brutally local creations: variety is guaranteed, and our bar team is happy to advise.',
+    pdf: 'Full drinks menu (PDF)', long: 'Longdrinks', longNote: 'Gin, whisk(e)y, rum, tequila, wine, beer and soft drinks are in the full menu.',
+    bites: 'Bar bites', bitesNote: 'From NENI, until 10:30 pm. V = vegetarian, VN = vegan.', prices: 'Prices in euro incl. VAT. Our team will gladly tell you about additives and allergens.',
+  },
+}[locale];
+---
+<PageIntro title="stir it up." lead={c.lead}>
+  <Button href={site.barkartePdf} external>{c.pdf}</Button>
+</PageIntro>
+<div class="wrap drinks-page">
+  <DrinksTabs client:visible groups={cocktails} locale={locale} />
+
+  <section class="block">
+    <h2>{c.long}</h2>
+    <p class="longs">{longdrinks.join(', ')}</p>
+    <p class="muted">{c.longNote}</p>
+  </section>
+
+  <section class="block" id="bites">
+    <h2>{c.bites}</h2>
+    <p class="muted">{c.bitesNote}</p>
+    <ul class="dlist">
+      {bites.map((b) => (
+        <li>
+          <span class="dlist__name">{b.name}{b.diet && <abbr class="diet" title={b.diet === 'VN' ? (locale === 'de' ? 'vegan' : 'vegan') : (locale === 'de' ? 'vegetarisch' : 'vegetarian')}>{b.diet}</abbr>}</span>
+          <span class="dlist__leader" aria-hidden="true"></span>
+          <span class="dlist__price">{formatPrice(b.price, locale)} €</span>
+          {b.description && <span class="dlist__ingr">{b.description}</span>}
+        </li>
+      ))}
+    </ul>
+    <p class="muted small">{c.prices}</p>
+  </section>
+</div>
+
+<style>
+  .drinks-page { padding-bottom: var(--space-7); max-width: 60rem; margin-inline: 0; }
+  .block { margin-top: var(--space-7); }
+  .block h2 { font-size: var(--fs-h3); margin-bottom: var(--space-3); }
+  .longs { font-size: var(--fs-lead); }
+  .diet { margin-left: 0.5em; font-size: 0.75rem; text-decoration: none; padding: 0.1em 0.4em; border-radius: var(--radius-ui); box-shadow: inset 0 0 0 1px var(--mb-white-45); vertical-align: middle; }
+  .small { font-size: var(--fs-small); margin-top: var(--space-4); }
+
+  :global(.dtabs__list) { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5); }
+  :global(.dtabs__list button) {
+    font: inherit; font-weight: 700; min-height: 48px; padding: 0 1rem; border: 0; border-radius: var(--radius-btn); cursor: pointer;
+    background: transparent; color: var(--mb-white); box-shadow: inset 0 0 0 2px var(--mb-white-15);
+  }
+  :global(.dtabs__list button:hover) { box-shadow: inset 0 0 0 2px var(--mb-white-45); }
+  :global(.dtabs__list button[aria-selected='true']) { background: var(--mb-white); color: var(--mb-black); box-shadow: none; }
+  :global(.dtabs__panel) { margin-bottom: var(--space-6); }
+  :global(.dtabs__panel h2) { font-size: var(--fs-h3); }
+  :global(.dtabs__sub) { color: var(--mb-white-70); margin-bottom: var(--space-4); }
+  :global(.dlist) { list-style: none; padding: 0; margin: var(--space-4) 0 0; display: grid; gap: var(--space-4); }
+  :global(.dlist li) { display: grid; grid-template-columns: auto 1fr auto; gap: 0 var(--space-3); align-items: baseline; }
+  :global(.dlist__name) { font-weight: 700; font-size: var(--fs-lead); }
+  :global(.dlist__leader) { border-bottom: 2px dotted var(--mb-white-45); transform: translateY(-0.3em); }
+  :global(.dlist__price) { font-weight: 700; color: var(--mb-green); font-variant-numeric: tabular-nums; }
+  :global(.dlist__ingr) { grid-column: 1 / -1; color: var(--mb-white-70); font-size: 1rem; }
+  :global(.dlist__tag) { display: block; font-style: normal; color: var(--mb-green-link); font-size: var(--fs-small); margin-top: var(--space-1); }
+</style>

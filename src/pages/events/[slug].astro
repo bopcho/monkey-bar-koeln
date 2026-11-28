@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import EventPage from '../../components/pages/EventPage.astro';
+import { events } from '../../data/events';
+export function getStaticPaths() {
+  return events.map((event) => ({ params: { slug: event.slug }, props: { event } }));
+}
+const { event } = Astro.props;
+const locale = 'de';
+---
+<Base locale={locale} title={event.title[locale] + (locale === 'de' ? ' – Monkey Bar Köln' : ' – Monkey Bar Cologne')} description={event.body[locale].slice(0, 155)} path={Astro.url.pathname}>
+  <EventPage locale={locale} event={event} />
+</Base>

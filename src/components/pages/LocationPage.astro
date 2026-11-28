@@ -1,0 +1,41 @@
+---
+import PageIntro from '../PageIntro.astro';
+import Button from '../Button.astro';
+import HoursTable from '../HoursTable.astro';
+import { site } from '../../data/site';
+import type { Locale } from '../../i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = {
+  de: { lead: 'Die Monkey Bar in der 8. Etage des 25hours Hotel The Circle ist ein kommunikativer Hotspot. Nachmittags lädt die Dachterrasse ein, in gemütlicher Runde den Ausblick auf die Kölner Innenstadt und den Dom zu genießen. Am Abend verwandelt sich die Monkey Bar in eine Szene-Location.', hours: 'Öffnungszeiten', find: 'So findest du uns', how: 'Rein ins 25hours Hotel The Circle, mit dem Aufzug in den 8. Stock.', contact: 'Kontakt', rules: 'Keine Reservierungen: first come, first served. Freitag und Samstag Einlass ab 21.' },
+  en: { lead: 'The Monkey Bar on the 8th floor of the 25hours Hotel The Circle is a place to meet. In the afternoon the roof terrace invites you to enjoy the view over Cologne’s centre and the cathedral. At night it turns into one of the city’s favourite spots.', hours: 'Opening hours', find: 'How to find us', how: 'Walk into the 25hours Hotel The Circle and take the lift to the 8th floor.', contact: 'Contact', rules: 'No reservations: first come, first served. Friday and Saturday entry is 21+.' },
+}[locale];
+---
+<PageIntro title="almost home." lead={c.lead} />
+<div class="wrap loc">
+  <section>
+    <h2>{c.hours}</h2>
+    <HoursTable locale={locale} />
+    <p class="muted rules">{c.rules}</p>
+  </section>
+  <section>
+    <h2>{c.find}</h2>
+    <address>Monkey Bar<br />{site.hotel}<br />{site.street} / {site.floor[locale]}<br />{site.postalCode} {locale === 'de' ? site.city : site.cityEn}</address>
+    <p data-copy="new">{c.how}</p>
+    <div class="actions">
+      <Button href={site.maps.google} external>Google Maps</Button>
+      <Button href={site.maps.apple} variant="ghost" external>{locale === 'de' ? 'Apple Karten' : 'Apple Maps'}</Button>
+    </div>
+  </section>
+  <section>
+    <h2>{c.contact}</h2>
+    <p><a href={site.phoneHref}>{site.phone}</a><br /><a href={`mailto:${site.email}`}>{site.email}</a></p>
+  </section>
+</div>
+<style>
+  .loc { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); padding-bottom: var(--space-7); }
+  h2 { font-size: var(--fs-h3); margin-bottom: var(--space-4); }
+  address { font-style: normal; font-size: var(--fs-lead); line-height: 1.4; margin-bottom: var(--space-3); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .rules { margin-top: var(--space-4); }
+</style>
