@@ -1,5 +1,5 @@
 ---
-import { teamImages } from '../../data/gallery';
+import { barPhoto } from '../../data/gallery';
 import { localePath, type Locale } from '../../i18n';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -24,18 +24,14 @@ const c = {
     <a href={localePath(locale, '/bar')}>{c.more}</a>
   </div>
   <div class="photos">
-    {teamImages.map((img, i) => (
-      <img src={img.src} alt={img.alt[locale]} width={img.w} height={img.h} loading="lazy" decoding="async" class={`p${i}`} />
-    ))}
+    <img src={barPhoto.src} alt={barPhoto.alt[locale]} width={barPhoto.w} height={barPhoto.h} loading="lazy" decoding="async" />
   </div>
 </section>
 
 <style>
   .thebar { display: grid; gap: var(--space-6); grid-template-columns: 1fr; padding-block: var(--space-7); align-items: center; }
   h2 { margin-bottom: var(--space-4); max-width: 12ch; }
-  .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); align-items: start; }
-  .photos img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-ui); background: rgb(255 255 255 / 0.06); }
-  .p1 { margin-top: var(--space-6); }
-  .p2 { margin-top: var(--space-4); }
+  .photos { display: grid; justify-items: end; }
+  .photos img { width: min(100%, 30rem); height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-ui); background: rgb(255 255 255 / 0.06); }
   @media (min-width: 960px) { .thebar { grid-template-columns: 5fr 6fr; } }
 </style>

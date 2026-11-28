@@ -13,16 +13,7 @@ export const heroImage: GalleryItem = {
   w: 1400, h: 933, credit: 'Patricia Parinejad',
 };
 
-/**
- * Photo for the view section (floor 8). From 25hours' own Monkey Bar Cologne page.
- * Chosen by Bobby (interior shot). Not used: ..._monkeybar_header.jpg, ..._monkeybar_findus.jpg (similar to the hero photo).
- */
-export const interiorImage: GalleryItem = {
-  src: 'https://25hours-hotels.com/wp-content/uploads/sites/39/2024/08/25h_thecircle_monkeybar_menu.jpg',
-  alt: { de: 'Die Monkey Bar im 25hours Hotel The Circle', en: 'The Monkey Bar at the 25hours Hotel The Circle' },
-  w: 1000, h: 750, credit: '25hours Hotels',
-};
-
+// The three bar photos from monkeybarkoeln.de. Each one is used in one place on the home page.
 export const teamImages: GalleryItem[] = [
   { src: `${base}/2024/01/Screenshot-2024-01-11-094423.png`, w: 800, h: 1000,
     alt: { de: 'Ein Barkeeper gießt einen Drink aus dem Shaker durch ein Sieb ins Cocktailglas.', en: 'A bartender strains a drink from the shaker into a cocktail glass.' } },
@@ -32,9 +23,15 @@ export const teamImages: GalleryItem[] = [
     alt: { de: 'Ein lächelnder Barkeeper in Monkey-Bar-Uniform mit einem Drink in der Hand.', en: 'A smiling bartender in Monkey Bar uniform holding a drink.' } },
 ];
 
+/** Floor 8, after the skyline: bartender straining a drink (Bobby's pick). */
+export const viewPhoto = teamImages[0];
+/** Drinks section (home + drinks page): the photo the current site uses on its drinks page. */
+export const drinksPhoto = teamImages[2];
+/** Bar section on the home page. */
+export const barPhoto = teamImages[1];
+
 export const gallery: GalleryItem[] = [
   heroImage,
-  interiorImage,
   ...teamImages,
   ...['4007839752402091743', '4031787987373889200', '4038999567000833762', '4017278889336049933',
       '4023707963092511059', '4008529983164934662', '4028699207360259831', '4014271841341977901',

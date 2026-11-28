@@ -2,6 +2,7 @@
 import Button from '../Button.astro';
 import { cocktails, featured, formatPrice } from '../../data/drinks';
 import { site } from '../../data/site';
+import { drinksPhoto } from '../../data/gallery';
 import { localePath, type Locale } from '../../i18n';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -13,6 +14,10 @@ const c = {
 }[locale];
 ---
 <section class="drinks wrap" id="drinks" aria-labelledby="drinks-title">
+  <figure class="dphoto">
+    <img src={drinksPhoto.src} alt={drinksPhoto.alt[locale]} width={drinksPhoto.w} height={drinksPhoto.h} loading="lazy" decoding="async" />
+  </figure>
+  <div class="dbody">
   <h2 id="drinks-title">stir it up.</h2>
   <p class="lead muted">{c.lead}</p>
   <ul class="menu">
@@ -33,10 +38,18 @@ const c = {
     <Button href={site.barkartePdf} variant="ghost" external>{c.pdf}</Button>
   </div>
   <p class="muted food">{c.food}</p>
+  </div>
 </section>
 
 <style>
-  .drinks { padding-block: var(--space-7); }
+  .drinks { padding-block: var(--space-7); display: grid; gap: var(--space-5); }
+  .dphoto { margin: 0; }
+  .dphoto img { width: 100%; height: auto; aspect-ratio: 4 / 5; max-height: 70vh; object-fit: cover; border-radius: var(--radius-ui); background: rgb(255 255 255 / 0.06); }
+  @media (min-width: 960px) {
+    .drinks { grid-template-columns: 7fr 4fr; gap: var(--space-6); align-items: start; }
+    .dbody { grid-column: 1; grid-row: 1; }
+    .dphoto { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--header-h) + var(--space-4)); }
+  }
   h2 { margin-bottom: var(--space-4); }
   .menu { list-style: none; padding: 0; margin: var(--space-6) 0 var(--space-5); max-width: 48rem; display: grid; gap: var(--space-5); }
   .menu li { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 0 var(--space-3); }

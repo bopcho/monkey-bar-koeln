@@ -93,7 +93,7 @@ test('view toggle switches the skyline', async ({ page }) => {
 test('gallery lightbox opens, steps and returns focus', async ({ page }) => {
   await page.goto('/galerie/');
   const thumb = page.locator('.grid a').nth(1);
-  await expect(thumb).toHaveAttribute('href', /flockler|monkeybarkoeln|25hours-hotels/);
+  await expect(thumb).toHaveAttribute('href', /flockler|monkeybarkoeln/);
   await thumb.click();
   await expect(page.locator('dialog.lb')).toBeVisible();
   await page.keyboard.press('ArrowRight');

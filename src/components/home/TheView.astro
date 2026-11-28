@@ -1,7 +1,7 @@
 ---
 import Skyline from './Skyline.astro';
 import ViewToggle from './ViewToggle.astro';
-import { interiorImage as photo } from '../../data/gallery';
+import { viewPhoto as photo } from '../../data/gallery';
 import type { Locale } from '../../i18n';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -24,7 +24,6 @@ const c = {
   </div>
   <figure class="wrap photo">
     <img src={photo.src} alt={photo.alt[locale]} width={photo.w} height={photo.h} loading="lazy" decoding="async" />
-    <figcaption class="muted">{locale === 'de' ? 'Foto' : 'Photo'}: {photo.credit}</figcaption>
   </figure>
 </section>
 <script>
@@ -60,7 +59,7 @@ const c = {
   .lead { color: var(--mb-white); }
   .overlay h2, .overlay .lead { text-shadow: 0 0 1.5rem var(--mb-black), 0 0 0.5rem var(--mb-black); }
   .photo { margin-block: var(--space-5) var(--space-6); }
-  .photo img { width: 100%; height: auto; aspect-ratio: 4 / 3; max-height: 80vh; object-fit: cover; border-radius: var(--radius-ui); background: rgb(255 255 255 / 0.06); }
+  .photo img { width: 100%; height: auto; aspect-ratio: 16 / 10; max-height: 80vh; object-fit: cover; object-position: center 40%; border-radius: var(--radius-ui); background: rgb(255 255 255 / 0.06); }
   figcaption { font-size: var(--fs-small); margin-top: var(--space-2); }
 
   :global(.toggle) { display: inline-flex; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-btn); background: rgb(0 0 0 / 0.6); box-shadow: inset 0 0 0 1px var(--mb-white-15); margin-top: var(--space-3); }

@@ -4,6 +4,7 @@ import Button from '../Button.astro';
 import DrinksTabs from '../DrinksTabs';
 import { cocktails, bites, longdrinks, formatPrice } from '../../data/drinks';
 import { site } from '../../data/site';
+import { drinksPhoto } from '../../data/gallery';
 import type { Locale } from '../../i18n';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -20,9 +21,14 @@ const c = {
   },
 }[locale];
 ---
-<PageIntro title="stir it up." lead={c.lead}>
-  <Button href={site.barkartePdf} external>{c.pdf}</Button>
-</PageIntro>
+<div class="dintro wrap">
+  <PageIntro title="stir it up." lead={c.lead}>
+    <Button href={site.barkartePdf} external>{c.pdf}</Button>
+  </PageIntro>
+  <figure class="dphoto">
+    <img src={drinksPhoto.src} alt={drinksPhoto.alt[locale]} width={drinksPhoto.w} height={drinksPhoto.h} decoding="async" fetchpriority="high" />
+  </figure>
+</div>
 <div class="wrap drinks-page">
   <DrinksTabs client:visible groups={cocktails} locale={locale} />
 
@@ -51,6 +57,14 @@ const c = {
 
 <style>
   .drinks-page { padding-bottom: var(--space-7); max-width: 60rem; margin-inline: 0; }
+  .dintro { display: grid; gap: var(--space-4); padding-bottom: var(--space-5); }
+  .dintro :global(.intro) { padding-inline: 0; margin: 0; max-width: none; width: 100%; }
+  .dphoto { margin: 0; }
+  .dphoto img { width: 100%; height: auto; aspect-ratio: 4 / 5; max-height: 60vh; object-fit: cover; border-radius: var(--radius-ui); background: rgb(255 255 255 / 0.06); }
+  @media (min-width: 960px) {
+    .dintro { grid-template-columns: 7fr 4fr; gap: var(--space-6); align-items: center; }
+    .dphoto { padding-top: var(--space-6); }
+  }
   .block { margin-top: var(--space-7); }
   .block h2 { font-size: var(--fs-h3); margin-bottom: var(--space-3); }
   .longs { font-size: var(--fs-lead); }
