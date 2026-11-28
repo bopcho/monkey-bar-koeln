@@ -30,6 +30,7 @@ export default function StatusBadge({ locale }: { locale: Locale }) {
       <span className="status__dot" aria-hidden="true" />
       <span className="status__main">{text.main}</span>
       {text.sub && <span className="status__sub">{text.sub}</span>}
+      {'note' in text && text.note && <span className="status__note">{text.note}</span>}
     </p>
   );
 }

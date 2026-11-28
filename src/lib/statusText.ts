@@ -12,7 +12,12 @@ function left(min: number, locale: Locale): string {
   return locale === 'de' ? `noch ${h} Std.` : `${h} h left`;
 }
 
-export function statusText(s: OpenStatus, locale: Locale): { main: string; sub?: string } {
+export function statusText(s: OpenStatus, locale: Locale): { main: string; sub?: string; note?: string } {
+  const base = baseText(s, locale);
+  return 'note' in s && s.note ? { ...base, note: s.note[locale] } : base;
+}
+
+function baseText(s: OpenStatus, locale: Locale): { main: string; sub?: string } {
   switch (s.state) {
     case 'open':
       return locale === 'de'

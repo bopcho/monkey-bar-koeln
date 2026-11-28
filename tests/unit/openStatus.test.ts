@@ -23,7 +23,17 @@ describe('getOpenStatus (Europe/Berlin)', () => {
     expect(getOpenStatus(at('2026-12-04T17:00:00Z'), weekly, special)).toEqual({ state: 'closed-today', nextOpenDay: 6, opensAt: '17:00' });
   });
   it('handles the night clocks go back (2026-10-25)', () => {
-    expect(getOpenStatus(at('2026-10-24T23:30:00Z'), weekly, none)).toMatchObject({ state: 'open', closesAt: '02:00' });
+    expect(getOpenStatus(at('2026-10-24T23:30:00Z'), weekly, none)).toEqual({ state: 'open', closesAt: '02:00', minutesLeft: 30 });
+    expect(getOpenStatus(at('2026-10-24T23:59:00Z'), weekly, none)).toEqual({ state: 'open', closesAt: '02:00', minutesLeft: 1 });
+  });
+  it('a special late night carries its note and runs past midnight', () => {
+    const special: SpecialDay[] = [{ date: '2026-12-31', schedule: { open: '18:30', close: '03:00' }, note: { de: 'Silvester: nur mit Ticket', en: 'New Year’s Eve: tickets only' } }];
+    expect(getOpenStatus(at('2026-12-31T22:00:00Z'), weekly, special)).toEqual({ state: 'open', closesAt: '03:00', minutesLeft: 240, note: special[0].note });
+    expect(getOpenStatus(at('2027-01-01T00:30:00Z'), weekly, special)).toMatchObject({ state: 'open', closesAt: '03:00', note: special[0].note });
+  });
+  it('ships New Year’s Eve as a special day', async () => {
+    const { specialDays } = await import('../../src/data/hours');
+    expect(specialDays.find((d) => d.date === '2026-12-31')?.schedule).toEqual({ open: '18:30', close: '03:00' });
   });
   it('handles the night clocks go forward (2027-03-28)', () => {
     expect(getOpenStatus(at('2027-03-27T23:30:00Z'), weekly, none)).toMatchObject({ state: 'open', closesAt: '02:00' });

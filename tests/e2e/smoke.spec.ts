@@ -102,3 +102,18 @@ test('gallery lightbox opens, steps and returns focus', async ({ page }) => {
   await expect(page.locator('dialog.lb')).toBeHidden();
   await expect(thumb).toBeFocused();
 });
+
+for (const vp of [{ width: 1280, height: 720 }, { width: 390, height: 844 }])
+test(`deep link to a drinks group lands on that group (${vp.width}px)`, async ({ page }) => {
+  await page.setViewportSize(vp);
+  await page.goto('/drinks/#epic-nights');
+  await page.waitForTimeout(500);
+  await expect(page.getByRole('tab', { name: 'Epic Nights and Early Mornings' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel').getByRole('heading', { name: 'Epic Nights and Early Mornings' })).toBeInViewport();
+});
+
+test('tap targets in footer and drinks teaser are at least 48px', async ({ page }) => {
+  await page.goto('/');
+  const hs = await page.$$eval('.site-footer .links a, #drinks .groups a', (as) => as.map((a) => a.getBoundingClientRect().height));
+  for (const h of hs) expect(h).toBeGreaterThanOrEqual(48);
+});
