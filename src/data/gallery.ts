@@ -15,12 +15,10 @@ export const heroImage: GalleryItem = {
 
 /**
  * Photo for the view section (floor 8). From 25hours' own Monkey Bar Cologne page.
- * Other candidates from that page, if this one isn't the interior you want:
- *   https://25hours-hotels.com/wp-content/uploads/sites/39/2024/08/25h_thecircle_monkeybar_menu.jpg
- *   https://25hours-hotels.com/wp-content/uploads/sites/39/2024/08/25h_thecircle_monkeybar_findus.jpg
+ * Chosen by Bobby (interior shot). Not used: ..._monkeybar_header.jpg, ..._monkeybar_findus.jpg (similar to the hero photo).
  */
 export const interiorImage: GalleryItem = {
-  src: 'https://25hours-hotels.com/wp-content/uploads/sites/39/2024/08/25h_thecircle_monkeybar_header.jpg',
+  src: 'https://25hours-hotels.com/wp-content/uploads/sites/39/2024/08/25h_thecircle_monkeybar_menu.jpg',
   alt: { de: 'Die Monkey Bar im 25hours Hotel The Circle', en: 'The Monkey Bar at the 25hours Hotel The Circle' },
   w: 1000, h: 750, credit: '25hours Hotels',
 };
