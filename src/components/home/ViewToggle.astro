@@ -1,0 +1,24 @@
+---
+import type { Locale } from '../../i18n';
+interface Props { locale: Locale; target: string }
+const { locale, target } = Astro.props;
+const L = locale === 'de'
+  ? { group: 'Blickrichtung', dom: 'Richtung Dom', colonius: 'Richtung Colonius' }
+  : { group: 'Which way to look', dom: 'Towards the cathedral', colonius: 'Towards the Colonius' };
+---
+<div class="toggle" role="group" aria-label={L.group} data-target={target}>
+  <button type="button" data-facing="dom" aria-pressed="true">{L.dom}</button>
+  <button type="button" data-facing="colonius" aria-pressed="false">{L.colonius}</button>
+</div>
+<script>
+  // Plain script, not a React island: it works the moment the page is parsed, no hydration race.
+  document.querySelectorAll<HTMLElement>('.toggle[data-target]').forEach((group) => {
+    const target = document.getElementById(group.dataset.target!);
+    group.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-facing]');
+      if (!btn || !target) return;
+      target.dataset.facing = btn.dataset.facing;
+      group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    });
+  });
+</script>

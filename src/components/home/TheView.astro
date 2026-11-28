@@ -1,6 +1,6 @@
 ---
 import Skyline from './Skyline.astro';
-import ViewToggle from './ViewToggle';
+import ViewToggle from './ViewToggle.astro';
 import { heroImage } from '../../data/gallery';
 import type { Locale } from '../../i18n';
 interface Props { locale: Locale }
@@ -18,7 +18,7 @@ const c = {
     <div class="wrap overlay">
       <h2 id="view-title" data-copy="new">{c.title}</h2>
       <p class="lead" data-copy="new">{c.lead}</p>
-      <ViewToggle client:visible locale={locale} target="view" />
+      <ViewToggle locale={locale} target="view" />
     </div>
   </div>
   </div>

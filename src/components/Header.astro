@@ -41,8 +41,9 @@ const current = (href: string) => path.startsWith(localePath(locale, href));
     display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-4);
     min-height: var(--header-h);
   }
-  .logo { display: block; width: 7.5rem; }
-  .logo img { width: 100%; height: auto; object-fit: contain; }
+  /* Fixed logo box: the header can't change height whatever the logo file's proportions (or if it fails). */
+  .logo { display: block; width: 7.5rem; height: 2.75rem; overflow: hidden; }
+  .logo img { width: 100%; height: 100%; object-fit: contain; object-position: left center; }
   ul { list-style: none; margin: 0; padding: 0; display: flex; }
   .nav ul { gap: var(--space-1); justify-content: center; }
   .nav a, .lang a {
@@ -56,7 +57,7 @@ const current = (href: string) => path.startsWith(localePath(locale, href));
 
   @media (max-width: 767px) {
     .bar { grid-template-columns: 1fr auto; gap: 0; }
-    .logo { width: 6rem; }
+    .logo { width: 6rem; height: 2.25rem; }
     .nav { grid-column: 1 / -1; grid-row: 2; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: calc(var(--gutter) - 0.75rem); }
     .nav ul { justify-content: flex-start; width: max-content; gap: 0; }
     .nav a { padding: 0 0.6rem; font-size: 1rem; }

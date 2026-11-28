@@ -5,7 +5,7 @@ import type { Locale } from '../i18n';
 export default function Lightbox({ items, locale }: { items: GalleryItem[]; locale: Locale }) {
   const [open, setOpen] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const thumbs = useRef<(HTMLButtonElement | null)[]>([]);
+  const thumbs = useRef<(HTMLAnchorElement | null)[]>([]);
   const lastOpened = useRef<number | null>(null);
   const L = locale === 'de'
     ? { open: 'Bild vergrößern', close: 'Schließen', prev: 'Vorheriges Bild', next: 'Nächstes Bild', of: 'von' }
@@ -37,9 +37,10 @@ export default function Lightbox({ items, locale }: { items: GalleryItem[]; loca
       <ul className="grid">
         {items.map((it, i) => (
           <li key={it.src}>
-            <button type="button" ref={(el) => { thumbs.current[i] = el; }} onClick={() => show(i)} aria-label={`${L.open}: ${it.alt[locale]}`}>
+            {/* A real link: before hydration (or without JS) it simply opens the full image. */}
+            <a href={it.src} ref={(el) => { thumbs.current[i] = el; }} onClick={(e) => { e.preventDefault(); show(i); }} aria-label={`${L.open}: ${it.alt[locale]}`}>
               <img src={it.src} alt={it.alt[locale]} width={it.w} height={it.h} loading="lazy" decoding="async" />
-            </button>
+            </a>
           </li>
         ))}
       </ul>
