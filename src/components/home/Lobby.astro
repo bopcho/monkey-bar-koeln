@@ -1,5 +1,6 @@
 ---
 import StatusBadge from '../StatusBadge';
+import Stir from './Stir.astro';
 import Button from '../Button.astro';
 import { heroImage } from '../../data/gallery';
 import { site } from '../../data/site';
@@ -14,6 +15,8 @@ const c = {
 <section class="lobby" id="lobby" aria-labelledby="lobby-title">
   <img class="lobby__img" src={heroImage.src} alt="" width={heroImage.w} height={heroImage.h} fetchpriority="high" decoding="async" />
   <div class="wrap lobby__inner">
+    <div class="lobby__glass"><Stir locale={locale} /></div>
+    <div class="lobby__text">
     <h1 id="lobby-title">come as you are<span class="light" aria-hidden="true">.</span></h1>
     <StatusBadge client:load locale={locale} />
     <p class="lead" data-copy="new">{c.intro}</p>
@@ -21,14 +24,21 @@ const c = {
       <Button href={site.maps.google} external>{c.route}</Button>
       <Button href={site.barkartePdf} variant="ghost" external>{c.menu}</Button>
     </div>
+    </div>
   </div>
 </section>
 
 <style>
   .lobby { position: relative; min-height: calc(100svh - var(--header-h)); display: grid; align-items: end; overflow: hidden; margin-top: calc(var(--header-h) * -1); padding-top: var(--header-h); }
-  .lobby__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; background: rgb(255 255 255 / 0.04); }
+  .lobby__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.3; background: rgb(255 255 255 / 0.04); }
   .lobby::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0.65) 0%, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / 0.85) 75%, var(--mb-black) 100%); }
-  .lobby__inner { position: relative; z-index: 1; padding-block: var(--space-6) var(--space-7); width: 100%; }
+  .lobby__inner { position: relative; z-index: 1; padding-block: var(--space-5) var(--space-7); width: 100%; display: grid; gap: var(--space-4); align-items: end; }
+  .lobby__glass { width: min(9.5rem, 40vw); justify-self: center; }
+  @media (min-width: 960px) {
+    .lobby__inner { grid-template-columns: 7fr 5fr; }
+    .lobby__glass { grid-column: 2; grid-row: 1; width: min(24rem, 30vw); align-self: center; }
+    .lobby__text { grid-column: 1; grid-row: 1; }
+  }
   h1 { max-width: 11ch; margin-bottom: var(--space-4); }
   .light { color: var(--mb-white-45); transition: color 400ms ease, text-shadow 400ms ease; }
   :global(html[data-status='open']) .light { color: var(--mb-green); text-shadow: 0 0 0.35em rgb(68 230 44 / 0.75); }

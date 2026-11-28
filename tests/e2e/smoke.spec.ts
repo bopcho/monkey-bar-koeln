@@ -117,3 +117,21 @@ test('tap targets in footer and drinks teaser are at least 48px', async ({ page 
   const hs = await page.$$eval('.site-footer .links a, #drinks .groups a', (as) => as.map((a) => a.getBoundingClientRect().height));
   for (const h of hs) expect(h).toBeGreaterThanOrEqual(48);
 });
+
+test('tapping the glass stirs it even when the bar is closed', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => (document.documentElement.dataset.status = 'closed-today'));
+  await page.getByRole('button', { name: 'Glas umrühren' }).click();
+  await expect(page.locator('[data-stir]')).toHaveAttribute('data-moving', 'true');
+});
+
+test.describe('reduced motion glass', () => {
+  test.use({ reducedMotion: 'reduce' });
+  test('the glass never moves', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => (document.documentElement.dataset.status = 'open'));
+    await page.getByRole('button', { name: 'Glas umrühren' }).click();
+    await page.waitForTimeout(600);
+    expect(await page.locator('[data-stir]').getAttribute('data-moving')).not.toBe('true');
+  });
+});

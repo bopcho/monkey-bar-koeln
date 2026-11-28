@@ -1,0 +1,166 @@
+---
+/**
+ * "The stir": a line-drawn mixing glass. The bar spoon circles while the bar is open
+ * (html[data-status="open"], set by StatusBadge) and rests when it is closed.
+ * Tapping the glass gives it a few stirs any time. Reduced motion: static drawing.
+ */
+import type { Locale } from '../../i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const L = locale === 'de'
+  ? { btn: 'Glas umrühren', hint: 'Noch ruhig hier. Tipp aufs Glas zum Umrühren.' }
+  : { btn: 'Stir the glass', hint: 'Still quiet up here. Tap the glass to give it a stir.' };
+
+// Geometry (viewBox 0 0 400 600)
+const cx = 200;
+const rimY = 150, rimRx = 112, rimRy = 16;
+const baseY = 520, baseRx = 92, baseRy = 12;
+const liqY = 250;
+const liqRx = rimRx - ((rimRx - baseRx) * (liqY - rimY)) / (baseY - rimY);
+const glassBody = `M${cx - rimRx},${rimY} L${cx - baseRx},${baseY} M${cx + rimRx},${rimY} L${cx + baseRx},${baseY}`;
+const liquidArea = `M${cx - liqRx},${liqY} L${cx - baseRx},${baseY} A${baseRx},${baseRy} 0 0 0 ${cx + baseRx},${baseY} L${cx + liqRx},${liqY} A${liqRx},${rimRy * 0.9} 0 0 0 ${cx - liqRx},${liqY} Z`;
+---
+<div class="stir" data-stir>
+  <button type="button" class="stir__btn" aria-label={L.btn}>
+    <svg viewBox="0 0 400 600" aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath id="stir-liquid"><path d={liquidArea} /></clipPath>
+        <clipPath id="stir-air"><rect x="0" y="0" width="400" height={liqY} /></clipPath>
+        <linearGradient id="stir-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#44e62c" stop-opacity="0.12" />
+          <stop offset="1" stop-color="#44e62c" stop-opacity="0.04" />
+        </linearGradient>
+      </defs>
+
+      <!-- liquid -->
+      <path d={liquidArea} fill="url(#stir-fill)" />
+      <g clip-path="url(#stir-liquid)" class="stir__under">
+        <!-- refracted spoon + ice below the surface, shifted like light through liquid -->
+        <g data-ice-under></g>
+        <g transform="translate(7 0)"><path data-spoon-under class="line line--soft" /></g>
+      </g>
+      <path data-swirl class="swirl" />
+      <ellipse cx={cx} cy={liqY} rx={liqRx} ry={rimRy * 0.9} class="line line--thin" />
+
+      <!-- ice floating at the surface -->
+      <g data-ice></g>
+
+      <!-- spoon above the surface -->
+      <g clip-path="url(#stir-air)">
+        <path data-spoon class="line" />
+        <path data-spoon-twist class="line twist" />
+        <ellipse data-spoon-disc rx="9" ry="3" class="line" />
+      </g>
+
+      <!-- glass glint -->
+      <path d={`M${cx - rimRx + 22},${rimY + 40} L${cx - baseRx + 18},${baseY - 60}`} class="line glint" />
+      <!-- glass -->
+      <ellipse cx={cx} cy={rimY} rx={rimRx} ry={rimRy} class="line" />
+      <path d={glassBody} class="line" />
+      <path d={`M${cx - baseRx},${baseY} A${baseRx},${baseRy} 0 0 0 ${cx + baseRx},${baseY}`} class="line" />
+      <path d={`M${cx - baseRx + 6},${baseY + 16} A${baseRx - 6},${baseRy} 0 0 0 ${cx + baseRx - 6},${baseY + 16}`} class="line line--thin" />
+      <path d={`M${cx - baseRx},${baseY} L${cx - baseRx + 6},${baseY + 16} M${cx + baseRx},${baseY} L${cx + baseRx - 6},${baseY + 16}`} class="line line--thin" />
+    </svg>
+  </button>
+  <p class="stir__hint" data-copy="new">{L.hint}</p>
+</div>
+
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const cx = 200, liqY = 250, surfRy = 14.4;
+  const TAU = Math.PI * 2;
+
+  document.querySelectorAll<HTMLElement>('[data-stir]').forEach((root) => {
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const spoon = $<SVGPathElement>('[data-spoon]'), twist = $<SVGPathElement>('[data-spoon-twist]');
+    const under = $<SVGPathElement>('[data-spoon-under]'), disc = $<SVGEllipseElement>('[data-spoon-disc]');
+    const swirl = $<SVGPathElement>('[data-swirl]');
+    const iceTop = $<SVGGElement>('[data-ice]'), iceUnder = $<SVGGElement>('[data-ice-under]');
+    const btn = $<HTMLButtonElement>('.stir__btn');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const mkIce = (g: SVGGElement, cls: string) => [0, 1, 2].map(() => {
+      const r = document.createElementNS(NS, 'rect');
+      r.setAttribute('width', '28'); r.setAttribute('height', '25'); r.setAttribute('rx', '5');
+      r.setAttribute('x', '-14'); r.setAttribute('y', '-12.5'); r.setAttribute('class', cls);
+      g.appendChild(r); return r;
+    });
+    const ice = mkIce(iceTop, 'line ice');
+    const iceU = mkIce(iceUnder, 'line line--soft ice');
+
+    let angle = 2.2, iceAngle = 2.2, speed = 0, boost = 0, last = 0, visible = true, raf = 0;
+    const isOpen = () => document.documentElement.dataset.status === 'open';
+
+    function draw(a: number, ia: number) {
+      // spoon: bowl circles low in the liquid, the top circles a small ring above the rim
+      const bx = cx + Math.cos(a) * 58, by = 430 + Math.sin(a) * 9;
+      const tx = cx + Math.cos(a) * 18 + 22, ty = 40 + Math.sin(a) * 3;
+      const shaft = `M${tx},${ty} L${bx},${by}`;
+      spoon.setAttribute('d', shaft);
+      twist.setAttribute('d', shaft);
+      under.setAttribute('d', `${shaft} M${bx - 9},${by} a9,5 0 1 0 18,0 a9,5 0 1 0 -18,0`);
+      disc.setAttribute('cx', String(tx)); disc.setAttribute('cy', String(ty));
+
+      // ice: three cubes orbiting at the surface, a little behind the spoon
+      ice.forEach((r, i) => {
+        const t = ia + (i * TAU) / 3;
+        const x = cx + Math.cos(t) * 50, y = liqY + 4 + Math.sin(t) * 9;
+        const depth = (Math.sin(t) + 1) / 2; // 0 back, 1 front
+        const s = 0.82 + depth * 0.22, rot = (t * 57.3 * 0.6 + i * 25) % 360;
+        const tf = `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${s.toFixed(3)})`;
+        r.setAttribute('transform', tf); r.style.opacity = String(0.45 + depth * 0.55);
+        iceU[i].setAttribute('transform', `translate(6 14) ${tf}`);
+      });
+
+      // swirl: a flattened spiral on the surface, turning with the stir
+      let d = '';
+      for (let k = 0; k <= 70; k++) {
+        const th = k * 0.16, r = 4 + th * 7.2;
+        const x = cx + Math.cos(th + a * 1.4) * r, y = liqY + Math.sin(th + a * 1.4) * r * (surfRy / 80);
+        d += (k ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1);
+      }
+      swirl.setAttribute('d', d);
+      swirl.style.opacity = String(Math.min(0.9, 0.25 + speed * 0.35 + boost * 0.2));
+    }
+
+    function frame(t: number) {
+      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
+      last = t;
+      const target = isOpen() ? TAU / 2.6 : 0;
+      speed += (target + boost * TAU * 0.9 - speed) * Math.min(1, dt * 2.2);
+      boost = Math.max(0, boost - dt * 0.35);
+      angle += speed * dt;
+      iceAngle += (angle - 0.55 - iceAngle) * Math.min(1, dt * 1.6); // ice trails the spoon
+      draw(angle, iceAngle);
+      root.dataset.moving = String(speed > 0.05);
+      const settled = !isOpen() && speed < 0.01 && boost === 0;
+      raf = visible && !settled ? requestAnimationFrame(frame) : 0;
+      if (!raf) last = 0;
+    }
+    const kick = () => { if (!raf && visible && !reduce.matches) raf = requestAnimationFrame(frame); };
+
+    draw(angle, iceAngle);
+    if (reduce.matches) return;
+
+    btn.addEventListener('click', () => { boost = Math.min(1.6, boost + 1); kick(); });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) kick(); }).observe(root);
+    new MutationObserver(kick).observe(document.documentElement, { attributes: true, attributeFilter: ['data-status'] });
+    kick();
+  });
+</script>
+
+<style>
+  .stir { display: grid; justify-items: center; gap: var(--space-2); }
+  .stir__btn { all: unset; cursor: pointer; display: block; width: 100%; border-radius: var(--radius-ui); }
+  .stir__btn:focus-visible { outline: 3px solid var(--mb-blue); outline-offset: 6px; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  .stir :global(.line) { fill: none; stroke: var(--mb-white); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .stir :global(.line--thin) { stroke-width: 1.25; opacity: 0.7; }
+  .stir :global(.line--soft) { stroke-width: 2; opacity: 0.45; }
+  .stir :global(.glint) { stroke-width: 3; opacity: 0.22; }
+  .stir :global(.twist) { stroke-dasharray: 2 7; stroke-width: 4.5; opacity: 0.55; }
+  .stir :global(.ice) { fill: rgb(255 255 255 / 0.07); }
+  .swirl { fill: none; stroke: var(--mb-green); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; transition: opacity 300ms; }
+  .stir__hint { margin: 0; font-size: var(--fs-small); color: var(--mb-white-70); text-align: center; max-width: 22rem; min-height: 1.6em; }
+  :global(html[data-status='open']) .stir__hint { visibility: hidden; }
+</style>
