@@ -35,7 +35,9 @@ Past events hide themselves automatically, both at build time and in the browser
 1. **Fugue font files.** Put the licensed `Fugue-Regular.woff2` and `Fugue-Bold.woff2` into `public/fonts/`. Until then the site uses the same system-font fallback as the current site.
 2. **Final photos and logo.** The site currently loads them from monkeybarkoeln.de and the Instagram feed (Flockler). Copy them into `public/` and update `src/data/gallery.ts` and `src/data/site.ts`.
 3. **Prices.** The drinks come from the Barkarte PDF dated October 2022.
-4. **Friday 4 December 2026.** Google lists the bar as closed that day. The site shows "closed" for that date (`specialDays` in `hours.ts`).
+4. **Special days** (`specialDays` in `hours.ts`):
+   - Friday 4 December 2026: Google lists the bar as closed that day, so the site shows "closed".
+   - New Year's Eve: the site shows 18:30–03:00 with "Silvester: nur mit Ticket". Confirm whether walk-ins are allowed and whether the bar opens on 24–26 December and 1 January.
 5. **Legal texts.** Impressum and Datenschutz pages are shells that link to the current texts; the legal texts themselves must come from 25hours.
 6. **Newsletter link.** It points to 25hours-hotels.com. Replace it with the real signup URL or form.
 7. **Instagram alt text.** The Instagram images have generic alt text; write a short description for each one.
