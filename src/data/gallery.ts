@@ -13,6 +13,18 @@ export const heroImage: GalleryItem = {
   w: 1400, h: 933, credit: 'Patricia Parinejad',
 };
 
+/**
+ * Photo for the view section (floor 8). From 25hours' own Monkey Bar Cologne page.
+ * Other candidates from that page, if this one isn't the interior you want:
+ *   https://25hours-hotels.com/wp-content/uploads/sites/39/2024/08/25h_thecircle_monkeybar_menu.jpg
+ *   https://25hours-hotels.com/wp-content/uploads/sites/39/2024/08/25h_thecircle_monkeybar_findus.jpg
+ */
+export const interiorImage: GalleryItem = {
+  src: 'https://25hours-hotels.com/wp-content/uploads/sites/39/2024/08/25h_thecircle_monkeybar_header.jpg',
+  alt: { de: 'Die Monkey Bar im 25hours Hotel The Circle', en: 'The Monkey Bar at the 25hours Hotel The Circle' },
+  w: 1000, h: 750, credit: '25hours Hotels',
+};
+
 export const teamImages: GalleryItem[] = [
   { src: `${base}/2024/01/Screenshot-2024-01-11-094423.png`, w: 800, h: 1000,
     alt: { de: 'Ein Barkeeper gießt einen Drink aus dem Shaker durch ein Sieb ins Cocktailglas.', en: 'A bartender strains a drink from the shaker into a cocktail glass.' } },
@@ -24,6 +36,7 @@ export const teamImages: GalleryItem[] = [
 
 export const gallery: GalleryItem[] = [
   heroImage,
+  interiorImage,
   ...teamImages,
   ...['4007839752402091743', '4031787987373889200', '4038999567000833762', '4017278889336049933',
       '4023707963092511059', '4008529983164934662', '4028699207360259831', '4014271841341977901',
